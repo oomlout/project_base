@@ -1,8 +1,11 @@
 {% extends "base.html" %}
 {% from "components/inline_edit.html" import inline_edit %}
+{% set part_csrf_token = csrf_token() if csrf_token is defined else none %}
 
 {% block head_extra %}
-  <meta name="csrf-token" content="{{ csrf_token() }}">
+  {% if part_csrf_token %}
+    <meta name="csrf-token" content="{{ part_csrf_token }}">
+  {% endif %}
 {% endblock %}
 
 {% block title %}{{ part.name }} | {{ app_title }}{% endblock %}
@@ -82,7 +85,7 @@
       <div class="file-list__actions">
       {% if file.numbered_slots %}
           {% for slot in file.numbered_slots %}
-            {% if slot %}
+            {% if slot and (not slot.print_server_printer_name or part_csrf_token) %}
               <form
                 class="file-list__action-form"
                 {% if slot.print_server_printer_name %}data-print-action data-print-label="{{ slot.label }} · {{ file.relative_path }}"{% if slot.convert_svg_before_print %} data-print-convert{% endif %}{% endif %}
@@ -91,7 +94,7 @@
                 {% if slot.confirm_message %}data-confirm-message="{{ slot.confirm_message }}"{% endif %}
               >
                 {% if slot.print_server_printer_name %}
-                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="csrf_token" value="{{ part_csrf_token }}">
                 {% endif %}
                 <button
                   class="button button--small file-list__action-button{% if slot.print_server_printer_name %} button--print{% endif %}{% if slot.button_variant %} button--{{ slot.button_variant }}{% endif %}"
@@ -212,7 +215,7 @@
             {{ inline_edit(
               field, manual_form_values.get(field.name, ''),
               url_for('parts.update_part_manual', part_id=part.id),
-              can_edit_manual_attributes, manual_value_limit
+              can_edit_manual_attributes and part_csrf_token, manual_value_limit
             ) }}
           {% endfor %}
         </dl>

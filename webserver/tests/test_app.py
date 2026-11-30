@@ -954,6 +954,22 @@ class WebserverAppTests(unittest.TestCase):
             self.assertLess(delete_position, download_position)
             self.assertNotIn(b"Reload manually to see new outputs.", response.data)
 
+            populate_context = app.update_template_context
+
+            def legacy_context(context):
+                populate_context(context)
+                context.pop("csrf_token", None)
+                context.pop("can_edit_manual_attributes", None)
+
+            with patch.object(app, "update_template_context", side_effect=legacy_context):
+                legacy_page = client.get(f"/parts/{part_dir.name}")
+            self.assertEqual(legacy_page.status_code, 200)
+            self.assertIn(b"Manual Attributes", legacy_page.data)
+            self.assertIn(b"actions/generate-stl", legacy_page.data)
+            self.assertNotIn(b'data-print-action', legacy_page.data)
+            self.assertNotIn(b'data-inline-editor', legacy_page.data)
+            self.assertNotIn(b'name="csrf-token"', legacy_page.data)
+
     def test_part_image_viewer_data_includes_text_and_image_items(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)

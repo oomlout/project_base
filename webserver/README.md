@@ -13,6 +13,7 @@ python -m webserver.app
 Then open `http://<host>:<port>/explore`.
 The default host is `127.0.0.1`, and both host and port are configurable through `config_port.yaml`.
 Part source directories are configurable through `config_part_source.yaml`.
+Restart the server after changing Python code or templates so both load together.
 
 ## Main Behaviors
 

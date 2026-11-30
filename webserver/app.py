@@ -40,7 +40,6 @@ def create_app(config_overrides: dict[str, Any] | None = None) -> Flask:
             "label_3_2": os.environ.get("PRINT_SERVER_LABEL_3_2_ID", "label_3_2_739154"),
         },
         REPO_ROOT=repo_root,
-        TEMPLATES_AUTO_RELOAD=True,
         PARTS_DIR=repo_root / "parts",
         PARTS_DIRS=[repo_root / "parts"],
         PARTS_SOURCE_DIR=repo_root / "parts_source",
