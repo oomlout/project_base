@@ -35,10 +35,25 @@ Part source directories are configurable through `config_part_source.yaml`.
 - part source directories are driven by `config_part_source.yaml`
 - part detail pages load full file inventory and image metadata on demand instead of storing it eagerly in the explore cache
 
+## Printing
+
+Print actions upload a PDF to the print server's `POST /api/v1/jobs` endpoint and show the job's queue, progress and result beside the file. SVG actions use Inkscape to convert into a temporary PDF. Use **Convert to PDF** when you want a PDF saved beside the SVG.
+
+`PRINT_SERVER_URL` sets the print server origin and defaults to `http://192.168.1.230:5678`. The apps use the configured printer IDs for postcard, A4 and the label formats. Set `PRINT_SERVER_LABEL_3_2_ID` if the 3 × 2 label printer uses a different ID from `label_3_2_739154`. An app factory caller can override the full `PRINT_SERVER_PRINTER_IDS` mapping.
+
+## Inline editing
+
+Manual Attributes on each part page save one field at a time to `working_manual.yaml`. Enter saves, Escape cancels, and Shift+Enter adds a new line in Content. The Add Item page remains a form for creating a record.
+
+Set `input_type` on entries under `manual_fields` in `config_ui.yaml` to choose `text`, `textarea`, `number`, `date`, `select` or `boolean`. A select field accepts `choices` as a list of values or as a mapping of values to visible labels. Set `required: true` when a field must have a value.
+
+The default deployment uses a trusted local network. Set `PART_MANUAL_EDIT_ENABLED=0` for read-only attributes, or pass a `PART_MANUAL_EDIT_ALLOWED` callable to the app factory to combine per-part permission with the deployment's authentication. Saves use a session CSRF token. Set `WEBSERVER_SECRET_KEY` to a persistent secret if sessions need to survive server restarts.
+
 ## Styling Structure
 
 - Design tokens live in `static/style.css` under `:root`
 - Shared layout and component classes are defined in `style.css`
+- The reusable Jinja editor lives in `templates/components/inline_edit.html` and is driven by `static/inline_edit.js`
 - Shared page chrome and toolbar controls live in `templates/base.html`
 - Page-specific behaviors are in `static/explore.js`, `static/short_names.js`, and `static/add_item.js`
 - Popup viewer behavior lives in `static/image_viewer.js`

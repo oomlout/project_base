@@ -1,13 +1,12 @@
 {% extends "base.html" %}
 
 {% block title %}Explore | {{ app_title }}{% endblock %}
-{% block page_title %}Explore Parts{% endblock %}
 
 {% block content %}
   <section class="hero-panel">
     <div class="hero-panel__copy">
       <p class="eyebrow">Catalogue</p>
-      <h2 class="page-title">Explore Parts</h2>
+      <h1 class="page-title">Explore Parts</h1>
     </div>
     <form class="explore-toolbar" method="get" action="{{ url_for('explore.explore') }}">
       <div class="explore-toolbar__search">
@@ -16,6 +15,7 @@
         {% endfor %}
         <input
           id="explore-search"
+          aria-label="Search parts"
           class="input input--strong"
           type="search"
           name="q"

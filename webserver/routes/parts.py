@@ -1,8 +1,9 @@
 from __future__ import annotations
 
 import re
-import sys
+import subprocess
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Any
 
 import yaml
@@ -10,7 +11,8 @@ from flask import Blueprint, abort, current_app, flash, jsonify, redirect, rende
 
 from webserver.presentation import build_manual_form_values, part_image_url, positive_int_arg
 from webserver.runtime import reload_part_source_config, reload_ui_config
-from webserver.services import file_actions, file_previews, generation_runner, image_derivatives, parts_repository, source_writer
+from webserver.services import file_actions, file_previews, generation_runner, image_derivatives, parts_repository, print_client, source_writer, svg_print_runner
+from webserver.services.request_security import valid_csrf
 
 parts_blueprint = Blueprint("parts", __name__)
 
@@ -175,37 +177,6 @@ def _annotate_file_actions(part: dict[str, object]) -> tuple[list[dict[str, obje
     return part.get("files", []), numbered_actions
 
 
-def _attach_file_action_links(part: dict[str, object]) -> None:
-    for file_record in part.get("files", []):
-        if not isinstance(file_record, dict):
-            continue
-        relative_path = str(file_record.get("relative_path", "")).strip()
-        if not relative_path:
-            continue
-        download_url = url_for(
-            "parts.part_file",
-            part_id=part["id"],
-            relative_path=relative_path,
-            _external=True,
-        )
-        linked_actions = []
-        for action in file_record.get("actions", []):
-            if not isinstance(action, dict):
-                linked_actions.append(action)
-                continue
-            annotated_action = dict(action)
-            printer_selection = annotated_action.get("print_server_printer_selection")
-            printer_name = str(annotated_action.get("print_server_printer_name", "")).strip()
-            if printer_selection and printer_name and not annotated_action.get("convert_svg_before_print"):
-                annotated_action["href"] = file_actions.build_print_server_url(
-                    download_url,
-                    printer_name,
-                )
-                annotated_action["target"] = "print-frame"
-            linked_actions.append(annotated_action)
-        file_record["actions"] = linked_actions
-
-
 def _resolve_part_file_path(part: dict[str, object], relative_path: str) -> Path | None:
     part_dir = Path(str(part["part_dir"])).resolve()
     requested = (part_dir / relative_path).resolve()
@@ -265,11 +236,23 @@ def _build_part_viewer_payload(part: dict[str, object]) -> dict[str, object]:
     }
 
 
+def _can_edit_manual_attributes(part: dict) -> bool:
+    allowed = current_app.config["PART_MANUAL_EDIT_ALLOWED"]
+    if not current_app.config["PART_MANUAL_EDIT_ENABLED"] or (allowed is not None and not allowed(part)):
+        return False
+    part_dir = Path(part["part_dir"]).resolve()
+    parts_dir = Path(part["source_parts_dir"]).resolve()
+    return parts_dir in part_dir.parents and not (part_dir / "working_manual.yaml").is_symlink()
+
+
+def _manual_yaml(document: dict) -> str:
+    return yaml.safe_dump(document, allow_unicode=False, sort_keys=False) if document else ""
+
+
 @parts_blueprint.get("/parts/<part_id>")
 def part_detail(part_id: str):
     part = _load_part_with_assets_or_404(part_id)
     breadcrumb_links = _build_taxonomy_breadcrumb_links(part)
-    _attach_file_action_links(part)
     _, action_legend = _annotate_file_actions(part)
     file_inventory_tree = _build_file_inventory_tree(part.get("files", []))
     manual_fields = current_app.config["CONFIG_UI"]["manual_fields"]
@@ -279,13 +262,6 @@ def part_detail(part_id: str):
         allow_unicode=False,
         sort_keys=False,
     )
-    working_manual_text = ""
-    if part["working_manual"]:
-        working_manual_text = yaml.safe_dump(
-            part["working_manual"],
-            allow_unicode=False,
-            sort_keys=False,
-        )
     quick_summary_tags = current_app.config["CONFIG_QUICK_SUMMARY"]["tags"]
     quick_summary_items = _build_quick_summary_items(part, quick_summary_tags)
     return render_template(
@@ -297,7 +273,9 @@ def part_detail(part_id: str):
         manual_fields=manual_fields,
         manual_form_values=build_manual_form_values(part["working_manual"], manual_fields),
         previewable=previewable,
-        working_manual_text=working_manual_text,
+        working_manual_text=_manual_yaml(part["working_manual"]),
+        can_edit_manual_attributes=_can_edit_manual_attributes(part) and not part["working_manual_error"],
+        manual_value_limit=source_writer.MANUAL_VALUE_LIMIT,
         working_yaml_text=working_yaml_text,
         quick_summary_items=quick_summary_items,
         image_viewer_enabled=True,
@@ -305,28 +283,56 @@ def part_detail(part_id: str):
 
 
 @parts_blueprint.post("/parts/<part_id>/manual")
+@parts_blueprint.patch("/parts/<part_id>/manual")
 def update_part_manual(part_id: str):
     part = _load_part_or_404(part_id)
-    manual_fields = current_app.config["CONFIG_UI"]["manual_fields"]
-    manual_path = Path(str(part["part_dir"])) / "working_manual.yaml"
+    inline = request.method == "PATCH"
+    if not _can_edit_manual_attributes(part):
+        return _manual_error(part_id, inline, "You do not have permission to edit this part.", 403)
+    if not valid_csrf():
+        return _manual_error(part_id, inline, "Reload this page and try again.", 403)
+
+    fields = {field["name"]: field for field in current_app.config["CONFIG_UI"]["manual_fields"]}
+    manual_path = Path(part["part_dir"]) / "working_manual.yaml"
     try:
-        result = source_writer.write_part_manual_fields(
-            manual_path,
-            request.form.to_dict(),
-            [field["name"] for field in manual_fields],
-        )
+        if inline:
+            payload = request.get_json(silent=True)
+            if not isinstance(payload, dict) or not isinstance(payload.get("field"), str) or "value" not in payload:
+                return _manual_error(part_id, inline, "Send a field and its value.", 422)
+            name = payload["field"]
+            if name not in fields:
+                return _manual_error(part_id, inline, "This attribute cannot be edited.", 422)
+            changes = {name: source_writer.parse_part_manual_value(payload["value"], fields[name])}
+        else:
+            changes = {
+                name: source_writer.parse_part_manual_value(request.form.get(name, ""), field)
+                for name, field in fields.items()
+            }
+        result = source_writer.write_part_manual_fields(manual_path, changes)
     except source_writer.ValidationError as exc:
-        flash(str(exc), "error")
-        return redirect(url_for("parts.part_detail", part_id=part_id))
+        return _manual_error(part_id, inline, str(exc), 422)
+    except yaml.YAMLError:
+        return _manual_error(part_id, inline, "Fix the manual YAML file before editing its attributes.", 409)
+    except OSError:
+        current_app.logger.exception("Could not write manual attributes")
+        return _manual_error(part_id, inline, "The manual attributes could not be saved.", 500)
 
-    summary = current_app.config["PARTS_CACHE"].reload_changed()
-    for error in summary.errors:
-        flash(error, "error")
+    try:
+        current_app.config["PARTS_CACHE"].reload_part(part_id)
+    except (OSError, ValueError, yaml.YAMLError):
+        current_app.logger.exception("Manual attributes were saved but the part cache could not be refreshed")
+    if inline:
+        value = build_manual_form_values(result["document"], [fields[name]])[name]
+        return jsonify(value=value, manual_yaml=_manual_yaml(result["document"]))
+    status = "Saved" if result["file_exists"] else "Cleared"
+    flash(f"{status} working_manual.yaml for {part['name']}.", "success")
+    return redirect(url_for("parts.part_detail", part_id=part_id))
 
-    if result["file_exists"]:
-        flash(f"Saved working_manual.yaml for {part['name']}.", "success")
-    else:
-        flash(f"Cleared working_manual.yaml for {part['name']}.", "success")
+
+def _manual_error(part_id: str, inline: bool, message: str, status: int):
+    if inline:
+        return jsonify(error=message), status
+    flash(message, "error")
     return redirect(url_for("parts.part_detail", part_id=part_id))
 
 
@@ -362,25 +368,31 @@ def run_part_file_action(part_id: str, relative_path: str, action_id: str):
         abort(404)
 
     invocation = action.build_invocation(source_path)
-    if invocation.mode == "svg-print":
-        part_dir = Path(str(part["part_dir"])).resolve()
-        pdf_relative = invocation.target_path.relative_to(part_dir).as_posix()
-        pdf_download_url = url_for("parts.part_file", part_id=part_id, relative_path=pdf_relative, _external=True)
-        printer_name = invocation.print_server_printer_name or ""
-        runner_path = Path(__file__).resolve().parents[1] / "services" / "svg_print_runner.py"
-        generation_runner.launch_detached_command(
-            [
-                sys.executable,
-                str(runner_path),
-                str(source_path),
-                str(invocation.target_path),
-                pdf_download_url,
-                printer_name,
-            ],
-            cwd=invocation.cwd,
-        )
-        flash(f"Converting {relative_path} to PDF then printing to {printer_name}.", "success")
-        return redirect(url_for("parts.part_detail", part_id=part_id))
+    if invocation.mode in {"print", "svg-print"}:
+        if not valid_csrf():
+            return _print_response(part_id, {"error": "Reload this page and try again."}, 403)
+        try:
+            base_url = current_app.config["PRINT_SERVER_URL"]
+            printer = invocation.print_server_printer_name
+            printer = current_app.config["PRINT_SERVER_PRINTER_IDS"].get(printer, printer)
+            if invocation.mode == "svg-print":
+                # Keep the PDF scoped to this print job. The standalone conversion action
+                # still writes a PDF into the part's file inventory.
+                with TemporaryDirectory(prefix="parts-print-") as folder:
+                    pdf_path = Path(folder) / source_path.with_suffix(".pdf").name
+                    command = [*invocation.command[:-1], f"--export-filename={pdf_path}"]
+                    svg_print_runner.convert_svg_to_pdf(command, pdf_path, invocation.cwd)
+                    receipt = print_client.submit_pdf(base_url, pdf_path, printer)
+            else:
+                receipt = print_client.submit_pdf(base_url, source_path, printer)
+        except print_client.PrintServerError as exc:
+            return _print_response(part_id, {"error": str(exc)}, exc.status)
+        except (OSError, subprocess.SubprocessError):
+            current_app.logger.exception("Could not prepare the document for printing")
+            return _print_response(part_id, {"error": "Could not prepare the PDF for printing."}, 500)
+
+        receipt["status_url"] = url_for("parts.print_job_status", job_id=receipt["id"])
+        return _print_response(part_id, receipt, 202)
 
     if invocation.mode == "launch":
         generation_runner.launch_detached_command(invocation.command or [], cwd=invocation.cwd)
@@ -407,6 +419,25 @@ def run_part_file_action(part_id: str, relative_path: str, action_id: str):
         return redirect(url_for("parts.part_detail", part_id=part_id))
 
     abort(400)
+
+
+def _print_response(part_id: str, payload: dict, status: int):
+    if request.accept_mimetypes.best == "application/json":
+        return jsonify(payload), status
+    if "error" in payload:
+        flash(payload["error"], "error")
+    else:
+        flash(f"Print job #{payload['number']} queued.", "success")
+    return redirect(url_for("parts.part_detail", part_id=part_id), code=303)
+
+
+@parts_blueprint.get("/print-jobs/<job_id>")
+def print_job_status(job_id: str):
+    try:
+        receipt = print_client.read_job(current_app.config["PRINT_SERVER_URL"], job_id)
+    except print_client.PrintServerError as exc:
+        return jsonify(error=str(exc)), exc.status
+    return jsonify(receipt), 200, {"Cache-Control": "no-store"}
 
 
 @parts_blueprint.get("/parts/<part_id>/<path:relative_path>")

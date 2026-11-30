@@ -3,11 +3,11 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f4faf6">
+    <meta name="theme-color" content="#123832">
     <title>{% block title %}{{ app_title }}{% endblock %}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     {% block head_extra %}{% endblock %}
   </head>
@@ -18,7 +18,6 @@
       <aside class="sidebar">
         <div class="sidebar__brand">
           <a class="site-title" href="{{ url_for('explore.explore') }}">{{ app_title }}</a>
-          <p class="site-subtitle">Parts intelligence</p>
         </div>
 
         <nav class="sidebar__nav">
@@ -57,12 +56,6 @@
       </aside>
 
       <main id="main-content" class="content-shell">
-        <header class="site-header">
-          <div class="site-header__inner">
-            <h1 class="site-header__title">{% block page_title %}{{ app_title }}{% endblock %}</h1>
-          </div>
-        </header>
-
         <div class="page-content">
           {% with messages = get_flashed_messages(with_categories=true) %}
             {% if messages %}

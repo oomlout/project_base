@@ -9,7 +9,8 @@ DEFAULT_MANUAL_FIELDS = [
     {
         "name": "content",
         "label": "Content",
-        "help_text": "Single value.",
+        "help_text": "",
+        "input_type": "textarea",
     },
     {
         "name": "taxonomy",
@@ -101,7 +102,7 @@ DEFAULT_UI_CONFIG = {
 }
 
 
-def _copy_default_manual_fields() -> list[dict[str, str]]:
+def _copy_default_manual_fields() -> list[dict[str, Any]]:
     return [dict(field) for field in DEFAULT_MANUAL_FIELDS]
 
 
@@ -126,43 +127,39 @@ def _humanize_field_name(name: str) -> str:
     return name.replace("_", " ").strip().title()
 
 
-def _normalize_manual_fields(raw_fields: Any) -> list[dict[str, str]]:
+def _normalize_manual_fields(raw_fields: Any) -> list[dict[str, Any]]:
     if not isinstance(raw_fields, list):
         return _copy_default_manual_fields()
 
-    normalized: list[dict[str, str]] = []
-    seen_names: set[str] = set()
+    normalized = []
+    seen_names = set()
     for entry in raw_fields:
-        if isinstance(entry, dict):
-            name = str(entry.get("name", "")).strip()
-            if not name or name in seen_names:
-                continue
-            normalized.append(
-                {
-                    "name": name,
-                    "label": str(entry.get("label") or _humanize_field_name(name)),
-                    "help_text": str(entry.get("help_text") or "Single value."),
-                }
-            )
-            seen_names.add(name)
-            continue
-
         if isinstance(entry, str):
-            name = entry.strip()
-            if not name or name in seen_names:
-                continue
-            normalized.append(
-                {
-                    "name": name,
-                    "label": _humanize_field_name(name),
-                    "help_text": "Single value.",
-                }
-            )
-            seen_names.add(name)
-
-    if not normalized:
-        return _copy_default_manual_fields()
-    return normalized
+            entry = {"name": entry}
+        if not isinstance(entry, dict):
+            continue
+        name = str(entry.get("name", "")).strip()
+        if not name or name in seen_names:
+            continue
+        control = entry.get("input_type", "text")
+        if control not in ("text", "number", "date", "select", "boolean", "textarea"):
+            control = "text"
+        choices = {}
+        raw_choices = entry.get("choices")
+        if isinstance(raw_choices, list):
+            choices = {str(choice): str(choice) for choice in raw_choices if choice is not None and choice != ""}
+        elif isinstance(raw_choices, dict):
+            choices = {str(value): str(label) for value, label in raw_choices.items() if value is not None and value != ""}
+        normalized.append({
+            "name": name,
+            "label": str(entry.get("label") or _humanize_field_name(name)),
+            "help_text": str(entry.get("help_text") or ""),
+            "input_type": control,
+            "choices": choices,
+            "required": entry.get("required") is True,
+        })
+        seen_names.add(name)
+    return normalized or _copy_default_manual_fields()
 
 
 def _normalize_search_fields(raw_search_fields: Any) -> dict[str, Any]:

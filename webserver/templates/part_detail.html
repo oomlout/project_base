@@ -1,7 +1,11 @@
 {% extends "base.html" %}
+{% from "components/inline_edit.html" import inline_edit %}
+
+{% block head_extra %}
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+{% endblock %}
 
 {% block title %}{{ part.name }} | {{ app_title }}{% endblock %}
-{% block page_title %}Part Detail{% endblock %}
 
 {% macro render_file_item(file, part) %}
   <li class="file-list__item">
@@ -79,35 +83,26 @@
       {% if file.numbered_slots %}
           {% for slot in file.numbered_slots %}
             {% if slot %}
-              {% if slot.href %}
-                <a
-                  class="button button--small file-list__action-button{% if slot.button_variant %} button--{{ slot.button_variant }}{% endif %}"
-                  href="{{ slot.href }}"
-                  target="{{ slot.target or 'print-frame' }}"
-                  title="{{ slot.label }}"
+              <form
+                class="file-list__action-form"
+                {% if slot.print_server_printer_name %}data-print-action data-print-label="{{ slot.label }} · {{ file.relative_path }}"{% if slot.convert_svg_before_print %} data-print-convert{% endif %}{% endif %}
+                method="post"
+                action="{{ url_for('parts.run_part_file_action', part_id=part.id, relative_path=file.relative_path, action_id=slot.id) }}"
+                {% if slot.confirm_message %}data-confirm-message="{{ slot.confirm_message }}"{% endif %}
+              >
+                {% if slot.print_server_printer_name %}
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                {% endif %}
+                <button
+                  class="button button--small file-list__action-button{% if slot.print_server_printer_name %} button--print{% endif %}{% if slot.button_variant %} button--{{ slot.button_variant }}{% endif %}"
+                  type="submit"
+                  title="{{ slot.label }}{% if slot.target_relative_path %}: {{ slot.target_relative_path }}{% endif %}"
                   aria-label="{{ slot.label }}"
                 >
                   <span class="file-list__action-number" aria-hidden="true">{{ slot.action_number }}</span>
                   <span class="sr-only">{{ slot.label }}</span>
-                </a>
-              {% else %}
-                <form
-                  class="file-list__action-form"
-                  method="post"
-                  action="{{ url_for('parts.run_part_file_action', part_id=part.id, relative_path=file.relative_path, action_id=slot.id) }}"
-                  {% if slot.confirm_message %}data-confirm-message="{{ slot.confirm_message }}"{% endif %}
-                >
-                  <button
-                    class="button button--small file-list__action-button{% if slot.button_variant %} button--{{ slot.button_variant }}{% endif %}"
-                    type="submit"
-                    title="{{ slot.label }}{% if slot.target_relative_path %}: {{ slot.target_relative_path }}{% endif %}"
-                    aria-label="{{ slot.label }}"
-                  >
-                    <span class="file-list__action-number" aria-hidden="true">{{ slot.action_number }}</span>
-                    <span class="sr-only">{{ slot.label }}</span>
-                  </button>
-                </form>
-              {% endif %}
+                </button>
+              </form>
             {% else %}
               <span class="file-list__action-slot--empty" aria-hidden="true"></span>
             {% endif %}
@@ -147,6 +142,9 @@
           <span class="sr-only">Download</span>
         </a>
       </div>
+      {% if file.actions | selectattr('print_server_printer_name') | list %}
+        <ul class="print-feedback list-reset" data-print-feedback aria-live="polite" aria-label="Print jobs"></ul>
+      {% endif %}
     </div>
   </li>
 {% endmacro %}
@@ -172,7 +170,6 @@
 {% block content %}
   <section class="detail-hero">
     <div class="detail-hero__identity">
-      <p class="eyebrow">Part</p>
       <h1 class="page-title">{{ part.name }}</h1>
       {% if breadcrumb_links %}
         <nav class="detail-breadcrumb" aria-label="Part taxonomy" data-selectable-breadcrumb="true">
@@ -197,6 +194,30 @@
         {% endfor %}
       </div>
     </div>
+  </section>
+
+  <section class="panel panel--dense panel--manual">
+    <details class="collapsible-panel" open>
+      <summary class="collapsible-panel__summary">
+        <span class="section-title">Manual Attributes</span>
+
+      </summary>
+      <div class="collapsible-panel__body">
+        {% if part.working_manual_error %}
+          <div class="message message--error">{{ part.working_manual_error }}</div>
+        {% endif %}
+
+        <dl class="inline-fields">
+          {% for field in manual_fields %}
+            {{ inline_edit(
+              field, manual_form_values.get(field.name, ''),
+              url_for('parts.update_part_manual', part_id=part.id),
+              can_edit_manual_attributes, manual_value_limit
+            ) }}
+          {% endfor %}
+        </dl>
+      </div>
+    </details>
   </section>
 
   <section class="two-column">
@@ -305,41 +326,6 @@
     </details>
   </section>
 
-  <section class="panel panel--dense panel--manual">
-    <details class="collapsible-panel">
-      <summary class="collapsible-panel__summary">
-        <span class="section-title">Manual Attributes</span>
-
-      </summary>
-      <div class="collapsible-panel__body">
-        {% if part.working_manual_error %}
-          <div class="message message--error">{{ part.working_manual_error }}</div>
-        {% endif %}
-
-        <form method="post" action="{{ url_for('parts.update_part_manual', part_id=part.id) }}" class="manual-form-grid">
-          {% for field in manual_fields %}
-            <label class="field field--compact">
-              <span class="field__label">{{ field.label }}</span>
-              <input
-                class="input input--compact manual-form-grid__input"
-                type="text"
-                name="{{ field.name }}"
-                value="{{ manual_form_values.get(field.name, '') }}"
-                autocomplete="off"
-              >
-              {% if field.help_text %}
-                <span class="field__help">{{ field.help_text }}</span>
-              {% endif %}
-            </label>
-          {% endfor %}
-          <div class="toolbar manual-form-grid__toolbar">
-            <button class="button button--accent" type="submit">Save Manual Details</button>
-          </div>
-        </form>
-      </div>
-    </details>
-  </section>
-
   <section class="panel panel--dense">
     <details class="collapsible-panel">
       <summary class="collapsible-panel__summary">
@@ -347,11 +333,8 @@
 
       </summary>
       <div class="collapsible-panel__body">
-        {% if working_manual_text %}
-          <pre class="code-block">{{ working_manual_text }}</pre>
-        {% else %}
-          <p class="empty-state">No <code>working_manual.yaml</code> saved for this part yet.</p>
-        {% endif %}
+        <pre class="code-block" data-manual-yaml{% if not working_manual_text %} hidden{% endif %}>{{ working_manual_text }}</pre>
+        <p class="empty-state" data-manual-empty{% if working_manual_text %} hidden{% endif %}>No <code>working_manual.yaml</code> saved for this part yet.</p>
       </div>
     </details>
   </section>
@@ -368,10 +351,11 @@
     </details>
   </section>
   <iframe name="download-frame" class="is-hidden" title="background download"></iframe>
-  <iframe name="print-frame" class="is-hidden" title="background print action"></iframe>
 {% endblock %}
 
 {% block scripts %}
   {{ super() }}
   <script src="{{ url_for('static', filename='file_actions.js') }}"></script>
+  <script src="{{ url_for('static', filename='inline_edit.js') }}"></script>
+  <script src="{{ url_for('static', filename='print_jobs.js') }}"></script>
 {% endblock %}

@@ -138,6 +138,23 @@ class PartsCache:
                 errors=list(errors),
             )
 
+    def reload_part(self, part_id: str) -> None:
+        with self._lock:
+            previous = self._records.get(part_id)
+            if previous is None:
+                return
+            part_dir = Path(previous["part_dir"])
+            record = parts_repository.load_part_record(
+                part_dir, Path(previous["source_parts_dir"]),
+                self.preview_priority, self.search_field_names,
+            )
+            if record is None:
+                self._records.pop(part_id, None)
+                self._signatures.pop(part_id, None)
+                return
+            self._records[part_id] = record
+            self._signatures[part_id] = parts_repository.build_directory_signature(part_dir)
+
     def get_part(self, part_id: str) -> dict[str, Any] | None:
         with self._lock:
             record = self._records.get(part_id)

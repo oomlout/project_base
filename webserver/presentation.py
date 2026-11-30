@@ -36,12 +36,16 @@ def build_form_values(family_config: dict[str, Any], submitted: dict[str, str] |
 
 def build_manual_form_values(
     working_manual: dict[str, Any],
-    manual_fields: list[dict[str, str]],
+    manual_fields: list[dict[str, Any]],
 ) -> dict[str, str]:
-    return source_writer.build_single_line_field_values(
-        working_manual,
-        [field["name"] for field in manual_fields],
+    values = source_writer.build_single_line_field_values(
+        working_manual, [field["name"] for field in manual_fields],
     )
+    for field in manual_fields:
+        name = field["name"]
+        if field.get("input_type") == "boolean" and values[name].lower() in {"true", "false"}:
+            values[name] = values[name].lower()
+    return values
 
 
 def selected_search_fields(config: dict[str, Any], submitted: list[str] | None = None) -> list[str]:

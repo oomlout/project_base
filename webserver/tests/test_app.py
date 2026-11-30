@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -106,14 +105,16 @@ class WebserverAppTests(unittest.TestCase):
             self.assertTrue(files_by_name["shape.scad"]["is_text_previewable"])
             self.assertEqual(files_by_name["shape.scad"]["text_language_label"], "OpenSCAD")
             self.assertEqual(files_by_name["label.svg"]["actions"][0]["label"], "Convert to PDF")
-            self.assertEqual(files_by_name["label.svg"]["actions"][1]["id"], "delete-file")
-            self.assertEqual(files_by_name["postcard.pdf"]["actions"][0]["label"], "Print Label")
-            self.assertEqual(files_by_name["postcard.pdf"]["actions"][0]["print_server_printer_selection"], 6)
-            self.assertEqual(files_by_name["postcard.pdf"]["actions"][0]["print_server_printer_name"], "label_6_4")
-            self.assertEqual(files_by_name["postcard.pdf"]["actions"][1]["label"], "Print Postcard")
-            self.assertEqual(files_by_name["postcard.pdf"]["actions"][1]["print_server_printer_selection"], 3)
-            self.assertEqual(files_by_name["postcard.pdf"]["actions"][1]["print_server_printer_name"], "postcard_3")
-            self.assertEqual(files_by_name["postcard.pdf"]["actions"][2]["id"], "delete-file")
+            expected_printers = {"label_6_4", "postcard", "label_2_1", "a4", "label_3_2"}
+            for filename in ("label.svg", "postcard.pdf"):
+                actions = files_by_name[filename]["actions"]
+                print_actions = [action for action in actions if action["print_server_printer_name"]]
+                self.assertEqual({action["print_server_printer_name"] for action in print_actions}, expected_printers)
+                self.assertEqual(actions[-1]["id"], "delete-file")
+                for action in print_actions:
+                    invocation = file_actions.get_file_action(action["id"]).build_invocation(part_dir / filename)
+                    self.assertEqual(invocation.mode, "svg-print" if filename.endswith(".svg") else "print")
+                    self.assertEqual(invocation.print_server_printer_name, action["print_server_printer_name"])
             self.assertEqual(files_by_name["notes.txt"]["actions"][0]["id"], "delete-file")
             self.assertTrue(files_by_name["notes.txt"]["is_text_previewable"])
             self.assertEqual(files_by_name["notes.txt"]["text_language_label"], "Text")
@@ -855,18 +856,18 @@ class WebserverAppTests(unittest.TestCase):
 
             self.assertEqual(response.status_code, 200)
             self.assertIn(b"Manual Attributes", response.data)
-            self.assertIn(b'name="content"', response.data)
-            self.assertIn(b'name="taxonomy"', response.data)
-            self.assertIn(b"Save Manual Details", response.data)
+            self.assertIn(b'data-field="content"', response.data)
+            self.assertIn(b'data-field="taxonomy"', response.data)
+            self.assertNotIn(b"Save Manual Details", response.data)
             self.assertNotIn(b"Reload Details", response.data)
             self.assertNotIn(b"Back to Explore", response.data)
             self.assertNotIn(b"Open YAML", response.data)
             self.assertNotIn(b"Open Manual YAML", response.data)
             self.assertNotIn(b"View Image", response.data)
             self.assertIn(b'type="text"', response.data)
-            self.assertNotIn(b'rows="3"', response.data)
+            self.assertIn(b'rows="3"', response.data)
             self.assertIn(b'details class="collapsible-panel"', response.data)
-            self.assertIn(b'Collapsed by default', response.data)
+            self.assertIn(b'<details class="collapsible-panel" open>', response.data)
             self.assertIn(b'data-selectable-path="true"', response.data)
             self.assertIn(b'data-selectable-breadcrumb="true"', response.data)
             self.assertIn(b'detail-breadcrumb__separator', response.data)
@@ -875,8 +876,8 @@ class WebserverAppTests(unittest.TestCase):
             self.assertIn(b'/explore?taxonomy_1=warehouse&amp;taxonomy_2=storage', response.data)
             self.assertIn(b'<a class="chip chip--depth-1" href="/explore?taxonomy_1=warehouse">warehouse</a>', response.data)
             self.assertIn(b'<a class="chip chip--depth-2" href="/explore?taxonomy_1=warehouse&amp;taxonomy_2=storage">storage</a>', response.data)
-            self.assertIn(b'value="ribbon | elastic"', response.data)
-            self.assertIn(b'value="craft/ribbon"', response.data)
+            self.assertIn(b'data-value="ribbon | elastic"', response.data)
+            self.assertIn(b'data-value="craft/ribbon"', response.data)
             self.assertNotIn(b"Absolute Folder Base", response.data)
             self.assertNotIn(b"Reload manually to see new outputs.", response.data)
             self.assertIn(b'target="download-frame"', response.data)
@@ -918,18 +919,13 @@ class WebserverAppTests(unittest.TestCase):
             self.assertIn(b"Convert to PDF", response.data)
             self.assertIn(b"Print Label", response.data)
             self.assertIn(b"Print Postcard", response.data)
-            expected_label_print_url = file_actions.build_print_server_url(
-                "http://localhost/parts/warehouse_storage_tote_stackable_fullsize_size_210_count/files/postcard.pdf",
-                "label_6_4",
-            )
-            expected_postcard_print_url = file_actions.build_print_server_url(
-                "http://localhost/parts/warehouse_storage_tote_stackable_fullsize_size_210_count/files/postcard.pdf",
-                "postcard_3",
-            )
-            self.assertIn(expected_label_print_url.replace("&", "&amp;").encode("utf-8"), response.data)
-            self.assertIn(expected_postcard_print_url.replace("&", "&amp;").encode("utf-8"), response.data)
-            self.assertNotIn(b"message=Sent", response.data)
-            self.assertIn(b'target="print-frame"', response.data)
+            for action in ("print-label-2-1", "print-label-3-2", "print-label", "print-a4", "print-postcard"):
+                self.assertIn(f'/postcard.pdf/actions/{action}"'.encode(), response.data)
+                self.assertIn(f'/label.svg/actions/svg-{action}"'.encode(), response.data)
+            self.assertIn(b"data-print-action", response.data)
+            self.assertIn(b"data-print-feedback", response.data)
+            self.assertNotIn(b'target="print-frame"', response.data)
+            self.assertNotIn(b"/print?filename=", response.data)
             self.assertIn(b"Legend", response.data)
             self.assertIn(b'file-action-legend', response.data)
             self.assertIn(b'file-list__action-number', response.data)
@@ -947,7 +943,7 @@ class WebserverAppTests(unittest.TestCase):
             self.assertNotIn(b"bytes", response.data)
             self.assertNotIn(b"Absolute Folder Base", response.data)
             delete_position = response.data.find(
-                b'/parts/warehouse_storage_tote_stackable_fullsize_size_210_count/files/shape.scad/actions/delete-file'
+                b'/parts/warehouse_storage_tote_stackable_fullsize_size_210_count/shape.scad/actions/delete-file'
             )
             download_position = response.data.find(b'title="Download shape.scad"')
             number_position = response.data.find(b'class="file-list__action-number"')
@@ -1032,22 +1028,22 @@ class WebserverAppTests(unittest.TestCase):
 
             with patch("webserver.routes.parts.generation_runner.launch_detached_command") as launch_mock:
                 response = client.post(
-                    "/parts/warehouse_storage_tote_stackable_fullsize_size_210_count/files/shape.scad/actions/generate-stl",
+                    "/parts/warehouse_storage_tote_stackable_fullsize_size_210_count/shape.scad/actions/generate-stl",
                     follow_redirects=True,
                 )
 
             self.assertEqual(response.status_code, 200)
-            launch_mock.assert_called_once()
-            command = launch_mock.call_args.args[0]
-            cwd = launch_mock.call_args.kwargs["cwd"]
+            self.assertEqual(launch_mock.call_count, 2)
+            command = launch_mock.call_args_list[0].args[0]
+            cwd = launch_mock.call_args_list[0].kwargs["cwd"]
             self.assertEqual(command[0], "openscad")
             self.assertEqual(command[1], "-o")
             self.assertTrue(str(command[2]).endswith("shape.stl"))
             self.assertTrue(str(command[3]).endswith("shape.scad"))
-            self.assertEqual(Path(cwd), part_dir)
+            self.assertEqual(Path(cwd).resolve(), part_dir.resolve())
             self.assertIn(b"Launched Generate STL", response.data)
 
-    def test_part_file_action_route_launches_svg_print_runner(self) -> None:
+    def test_part_file_action_routes_submit_pdf_and_svg_jobs(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)
             parts_dir = root / "parts"
@@ -1076,24 +1072,40 @@ class WebserverAppTests(unittest.TestCase):
             )
             client = app.test_client()
 
-            with patch("webserver.routes.parts.generation_runner.launch_detached_command") as launch_mock:
-                response = client.post(
-                    "/parts/warehouse_storage_tote_stackable_fullsize_size_210_count/label.svg/actions/svg-print-label-2-1",
-                    follow_redirects=True,
+            (part_dir / "postcard.pdf").write_bytes(b"%PDF-1.4")
+            detail_url = f"/parts/{part_dir.name}"
+            client.get(detail_url)
+            with client.session_transaction() as session:
+                csrf = session["csrf_token"]
+            headers = {"Accept": "application/json", "X-CSRF-Token": csrf}
+            receipt = {"id": "a" * 32, "number": 1, "copies": 1, "state": "queued"}
+            with (
+                patch("webserver.routes.parts.print_client.submit_pdf", side_effect=lambda *_: receipt.copy()) as submit,
+                patch("webserver.routes.parts.svg_print_runner.convert_svg_to_pdf") as convert,
+                patch("webserver.routes.parts.print_client.read_job", return_value={**receipt, "state": "completed"}),
+            ):
+                untrusted = client.post(
+                    f"{detail_url}/postcard.pdf/actions/print-postcard", headers={"Accept": "application/json"},
                 )
+                self.assertEqual(untrusted.status_code, 403)
+                submit.assert_not_called()
+                pdf = client.post(f"{detail_url}/postcard.pdf/actions/print-postcard", headers=headers)
+                self.assertEqual(pdf.status_code, 202)
+                self.assertEqual(submit.call_args.args[1:], ((part_dir / "postcard.pdf").resolve(), "postcard"))
+                status = client.get(pdf.json["status_url"])
+                self.assertEqual(status.status_code, 200)
+                self.assertEqual(status.json["state"], "completed")
+                svg = client.post(f"{detail_url}/label.svg/actions/svg-print-label-3-2", headers=headers)
+                self.assertEqual(svg.status_code, 202)
+                command, output, cwd = convert.call_args.args
+                self.assertEqual(command[:2], ["inkscape", str(source_file.resolve())])
+                self.assertEqual(output.name, "label.pdf")
+                self.assertEqual(cwd, part_dir.resolve())
+                self.assertNotEqual(output.parent, part_dir)
+                self.assertEqual(submit.call_args.args[1:], (output, "label_3_2_739154"))
+                self.assertFalse(output.parent.exists())
+                self.assertFalse((part_dir / "label.pdf").exists())
 
-            self.assertEqual(response.status_code, 200)
-            launch_mock.assert_called_once()
-            command = launch_mock.call_args.args[0]
-            cwd = launch_mock.call_args.kwargs["cwd"]
-            self.assertEqual(command[0], sys.executable)
-            self.assertEqual(Path(command[1]).name, "svg_print_runner.py")
-            self.assertTrue(str(command[2]).endswith("label.svg"))
-            self.assertTrue(str(command[3]).endswith("label.pdf"))
-            self.assertIn("/parts/warehouse_storage_tote_stackable_fullsize_size_210_count/label.pdf", command[4])
-            self.assertEqual(command[5], "label_2_1")
-            self.assertEqual(Path(cwd), part_dir)
-            self.assertIn(b"Converting label.svg to PDF then printing to label_2_1.", response.data)
     def test_part_file_action_route_rejects_invalid_action(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)
@@ -1122,7 +1134,7 @@ class WebserverAppTests(unittest.TestCase):
             )
             client = app.test_client()
             response = client.post(
-                "/parts/warehouse_storage_tote_stackable_fullsize_size_210_count/files/notes.txt/actions/generate-stl"
+                "/parts/warehouse_storage_tote_stackable_fullsize_size_210_count/notes.txt/actions/generate-stl"
             )
 
             self.assertEqual(response.status_code, 404)
@@ -1156,7 +1168,7 @@ class WebserverAppTests(unittest.TestCase):
             )
             client = app.test_client()
             response = client.post(
-                "/parts/warehouse_storage_tote_stackable_fullsize_size_210_count/files/notes.txt/actions/delete-file",
+                "/parts/warehouse_storage_tote_stackable_fullsize_size_210_count/notes.txt/actions/delete-file",
                 follow_redirects=True,
             )
 
@@ -1164,7 +1176,7 @@ class WebserverAppTests(unittest.TestCase):
             self.assertFalse(doomed_file.exists())
             self.assertIn(b"Deleted notes.txt.", response.data)
 
-    def test_part_manual_update_route_writes_working_manual_yaml(self) -> None:
+    def test_part_manual_patch_preserves_untouched_yaml_fields(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)
             parts_dir = root / "parts"
@@ -1198,22 +1210,26 @@ class WebserverAppTests(unittest.TestCase):
                 }
             )
             client = app.test_client()
-            response = client.post(
-                "/parts/warehouse_storage_tote_stackable_fullsize_size_210_count/manual",
-                data={
-                    "content": "ribbon elastic",
-                    "taxonomy": "craft/ribbon",
-                },
-                follow_redirects=True,
-            )
-
-            self.assertEqual(response.status_code, 200)
+            path = f"/parts/{part_dir.name}/manual"
+            client.get(f"/parts/{part_dir.name}")
+            with client.session_transaction() as session:
+                headers = {"X-CSRF-Token": session["csrf_token"]}
+            self.assertEqual(client.patch(path, json={"field": "content", "value": "no token"}).status_code, 403)
+            self.assertEqual(client.patch(path, json={"field": "notes", "value": "forbidden"}, headers=headers).status_code, 422)
+            self.assertEqual(client.patch(path, json={"field": "taxonomy", "value": ["invalid"]}, headers=headers).status_code, 422)
+            reply = client.patch(path, json={"field": "content", "value": "ribbon elastic"}, headers=headers)
+            self.assertEqual(reply.status_code, 200)
+            self.assertEqual(reply.json["value"], "ribbon elastic")
+            self.assertIn("content: ribbon elastic", reply.json["manual_yaml"])
             with (part_dir / "working_manual.yaml").open("r", encoding="utf-8") as handle:
                 loaded = yaml.safe_load(handle) or {}
             self.assertEqual(loaded["content"], "ribbon elastic")
-            self.assertEqual(loaded["taxonomy"], "craft/ribbon")
+            self.assertEqual(loaded["taxonomy"], ["craft/old_ribbon"])
             self.assertEqual(loaded["notes"], ["keep me"])
-            self.assertIn(b"Saved working_manual.yaml", response.data)
+            app.config["PART_MANUAL_EDIT_ALLOWED"] = lambda part: False
+            denied = client.patch(path, json={"field": "content", "value": "forbidden"}, headers=headers)
+            self.assertEqual(denied.status_code, 403)
+            self.assertNotIn(b"data-inline-editor", client.get(f"/parts/{part_dir.name}").data)
 
     def test_part_manual_update_route_creates_manual_file_from_non_empty_fields(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
@@ -1241,9 +1257,13 @@ class WebserverAppTests(unittest.TestCase):
                 }
             )
             client = app.test_client()
+            client.get(f"/parts/{part_dir.name}")
+            with client.session_transaction() as session:
+                csrf = session["csrf_token"]
             response = client.post(
                 "/parts/warehouse_storage_tote_stackable_fullsize_size_210_count/manual",
                 data={
+                    "csrf_token": csrf,
                     "content": "",
                     "taxonomy": "craft/ribbon",
                 },

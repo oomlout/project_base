@@ -18,7 +18,7 @@ preview_priority:
 manual_fields:
   - name: content
     label: Content
-    help_text: Single value.
+    input_type: textarea
   - name: taxonomy
     label: Taxonomy
     help_text: Single value.

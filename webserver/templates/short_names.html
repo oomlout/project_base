@@ -1,18 +1,17 @@
 {% extends "base.html" %}
 
 {% block title %}Short Names | {{ app_title }}{% endblock %}
-{% block page_title %}Short Names{% endblock %}
 
 {% block content %}
   <section class="hero-panel">
     <div class="hero-panel__copy">
-      <p class="eyebrow">Resolver</p>
-      <h2 class="page-title">Short Names</h2>
+      <h1 class="page-title">Short Names</h1>
     </div>
     <form class="explore-toolbar" method="get" action="{{ url_for('short_names.short_names') }}">
       <div class="explore-toolbar__search">
         <input
           id="short-names-search"
+          aria-label="Search short names"
           class="input input--strong"
           type="search"
           name="q"

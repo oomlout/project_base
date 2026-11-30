@@ -3,7 +3,6 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
-from urllib.parse import urlencode
 
 
 CommandBuilder = Callable[[Path, Path], list[str]]
@@ -65,8 +64,12 @@ class FileActionDefinition:
                 target_path=pdf_path,
                 print_server_printer_name=self.print_server_printer_name,
             )
-        if self.print_server_printer_selection is not None:
-            return FileActionInvocation(mode="external-link", target_path=source_path)
+        if self.print_server_printer_name is not None:
+            return FileActionInvocation(
+                mode="print",
+                target_path=source_path,
+                print_server_printer_name=self.print_server_printer_name,
+            )
         if self.command_builder is not None:
             additional = tuple(
                 builder(source_path, source_path.with_suffix(".png") if output_path is None else output_path.with_suffix(".png"))
@@ -140,11 +143,6 @@ def _inkscape_pdf_command(source_path: Path, output_path: Path) -> list[str]:
     return ["inkscape", str(source_path), f"--export-filename={output_path}"]
 
 
-def build_print_server_url(download_url: str, printer_name: str) -> str:
-    query = urlencode({"filename": download_url, "printer_name": printer_name})
-    return f"http://192.168.1.230:5678/print?{query}"
-
-
 FILE_ACTIONS: tuple[FileActionDefinition, ...] = (
     FileActionDefinition(
         id="generate-stl",
@@ -165,35 +163,42 @@ FILE_ACTIONS: tuple[FileActionDefinition, ...] = (
         id="print-label",
         label="Print Label",
         suffixes=(".pdf",),
-        print_server_printer_selection=6,
+        print_server_printer_selection=7,
         print_server_printer_name="label_6_4",
     ),
     FileActionDefinition(
         id="print-postcard",
         label="Print Postcard",
         suffixes=(".pdf",),
-        print_server_printer_selection=3,
+        print_server_printer_selection=4,
         print_server_printer_name="postcard",
     ),
     FileActionDefinition(
         id="print-label-2-1",
         label="Print Label 2 1",
         suffixes=(".pdf",),
-        print_server_printer_selection=8,
+        print_server_printer_selection=9,
         print_server_printer_name="label_2_1",
     ),
     FileActionDefinition(
         id="print-a4",
         label="Print A4",
         suffixes=(".pdf",),
-        print_server_printer_selection=5,
+        print_server_printer_selection=6,
         print_server_printer_name="a4",
+    ),
+    FileActionDefinition(
+        id="print-label-3-2",
+        label="Print Label 3 x 2",
+        suffixes=(".pdf",),
+        print_server_printer_selection=8,
+        print_server_printer_name="label_3_2",
     ),
     FileActionDefinition(
         id="svg-print-label",
         label="Print Label",
         suffixes=(".svg",),
-        print_server_printer_selection=6,
+        print_server_printer_selection=7,
         print_server_printer_name="label_6_4",
         convert_svg_before_print=True,
         legend_group="print-label",
@@ -202,7 +207,7 @@ FILE_ACTIONS: tuple[FileActionDefinition, ...] = (
         id="svg-print-postcard",
         label="Print Postcard",
         suffixes=(".svg",),
-        print_server_printer_selection=3,
+        print_server_printer_selection=4,
         print_server_printer_name="postcard",
         convert_svg_before_print=True,
         legend_group="print-postcard",
@@ -211,7 +216,7 @@ FILE_ACTIONS: tuple[FileActionDefinition, ...] = (
         id="svg-print-label-2-1",
         label="Print Label 2 1",
         suffixes=(".svg",),
-        print_server_printer_selection=8,
+        print_server_printer_selection=9,
         print_server_printer_name="label_2_1",
         convert_svg_before_print=True,
         legend_group="print-label-2-1",
@@ -220,10 +225,19 @@ FILE_ACTIONS: tuple[FileActionDefinition, ...] = (
         id="svg-print-a4",
         label="Print A4",
         suffixes=(".svg",),
-        print_server_printer_selection=5,
+        print_server_printer_selection=6,
         print_server_printer_name="a4",
         convert_svg_before_print=True,
         legend_group="print-a4",
+    ),
+    FileActionDefinition(
+        id="svg-print-label-3-2",
+        label="Print Label 3 x 2",
+        suffixes=(".svg",),
+        print_server_printer_selection=8,
+        print_server_printer_name="label_3_2",
+        convert_svg_before_print=True,
+        legend_group="print-label-3-2",
     ),
     FileActionDefinition(
         id="delete-file",

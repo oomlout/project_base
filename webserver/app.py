@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import os
+import secrets
 import sys
 from pathlib import Path
 from typing import Any
@@ -13,6 +15,7 @@ from webserver.config_app import APP_TITLE
 from webserver.presentation import part_image_url
 from webserver.routes import register_blueprints
 from webserver.runtime import initialize_runtime
+from webserver.services.request_security import csrf_token
 
 
 def _preferred_config_path(repo_root: Path, filename: str) -> Path:
@@ -28,7 +31,14 @@ def create_app(config_overrides: dict[str, Any] | None = None) -> Flask:
     app = Flask(__name__)
     app.config.update(
         APP_TITLE=APP_TITLE,
-        SECRET_KEY="parts-explorer-dev",
+        SECRET_KEY=os.environ.get("WEBSERVER_SECRET_KEY") or secrets.token_hex(32),
+        SESSION_COOKIE_SAMESITE="Lax",
+        PART_MANUAL_EDIT_ENABLED=os.environ.get("PART_MANUAL_EDIT_ENABLED", "1") == "1",
+        PART_MANUAL_EDIT_ALLOWED=None,
+        PRINT_SERVER_URL=os.environ.get("PRINT_SERVER_URL", "http://192.168.1.230:5678"),
+        PRINT_SERVER_PRINTER_IDS={
+            "label_3_2": os.environ.get("PRINT_SERVER_LABEL_3_2_ID", "label_3_2_739154"),
+        },
         REPO_ROOT=repo_root,
         TEMPLATES_AUTO_RELOAD=True,
         PARTS_DIR=repo_root / "parts",
@@ -51,6 +61,7 @@ def create_app(config_overrides: dict[str, Any] | None = None) -> Flask:
     def inject_globals() -> dict[str, Any]:
         return {
             "app_title": app.config["APP_TITLE"],
+            "csrf_token": csrf_token,
             "ui_config": app.config["CONFIG_UI"],
             "part_image_url": part_image_url,
         }
