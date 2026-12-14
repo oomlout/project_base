@@ -1,11 +1,9 @@
 from __future__ import annotations
 
-from typing import Any
-
 from flask import Blueprint, current_app, redirect, render_template, request, url_for
 
 from webserver.presentation import SORT_OPTIONS, selected_search_fields, selected_sort
-from webserver.services import parts_repository
+from webserver.services import file_actions, parts_repository
 
 explore_blueprint = Blueprint("explore", __name__)
 
@@ -38,29 +36,15 @@ def explore():
         sort_name=sort_name,
     )
     navigation = parts_repository.build_taxonomy_navigation(all_parts, taxonomy_filters)
-    breadcrumb_params: dict[str, Any] = {}
+    path_params = {"search_fields": selected_fields, "sort": sort_name}
+    if query:
+        path_params["q"] = query
     for pair in navigation["selected"]:
-        breadcrumb_params[pair["key"]] = pair["value"]
-        pair["params"] = dict(breadcrumb_params)
-        if query:
-            pair["params"]["q"] = query
-        if sort_name:
-            pair["params"]["sort"] = sort_name
-        for field_name in selected_fields:
-            pair["params"].setdefault("search_fields", [])
-            pair["params"]["search_fields"].append(field_name)
-        pair["url"] = url_for("explore.explore", **pair["params"])
+        pair["remove_url"] = url_for("explore.explore", **path_params)
+        path_params[pair["key"]] = pair["value"]
+        pair["url"] = url_for("explore.explore", **path_params)
     for option in navigation["options"]:
-        params = {key: value for key, value in taxonomy_filters.items() if value}
-        params[option["key"]] = option["value"]
-        if query:
-            params["q"] = query
-        if selected_fields:
-            params["search_fields"] = list(selected_fields)
-        if sort_name:
-            params["sort"] = sort_name
-        option["params"] = params
-        option["url"] = url_for("explore.explore", **params)
+        option["url"] = url_for("explore.explore", **path_params, **{option["key"]: option["value"]})
     return render_template(
         "explore.html",
         all_parts=all_parts,
@@ -74,4 +58,9 @@ def explore():
         navigation=navigation,
         cache_errors=cache.get_errors(),
         image_viewer_enabled=True,
+        print_shortcuts=[
+            (code, file_actions.get_file_action(action_id).label)
+            for code, action_id in file_actions.PRINT_SHORTCUTS.items()
+        ],
+        shortcut_design=file_actions.shortcut_design,
     )

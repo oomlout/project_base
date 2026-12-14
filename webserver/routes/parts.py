@@ -16,6 +16,8 @@ from webserver.services.request_security import valid_csrf
 
 parts_blueprint = Blueprint("parts", __name__)
 
+_PRINT_CODES = {action_id: code for code, action_id in file_actions.PRINT_SHORTCUTS.items()}
+
 _HEX_COLOUR_RE = re.compile(r"^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$")
 
 _NAMED_COLOURS = {
@@ -148,14 +150,17 @@ def _annotate_file_actions(part: dict[str, object]) -> tuple[list[dict[str, obje
 
             legend_key = str(annotated_action.get("legend_group") or annotated_action.get("id", "")).strip()
             if legend_key not in legend_by_key:
+                number = len(numbered_actions) + 1
                 legend_entry = {
                     "id": legend_key,
                     "label": str(annotated_action.get("label", "")).strip(),
-                    "action_number": len(numbered_actions) + 1,
+                    "action_number": number,
+                    "button_label": _PRINT_CODES.get(legend_key, str(number)),
                 }
                 legend_by_key[legend_key] = legend_entry
                 numbered_actions.append(legend_entry)
 
+            annotated_action["button_label"] = legend_by_key[legend_key]["button_label"]
             annotated_action["action_number"] = legend_by_key[legend_key]["action_number"]
             annotated_action["is_numbered"] = True
             file_actions.append(annotated_action)
@@ -371,28 +376,7 @@ def run_part_file_action(part_id: str, relative_path: str, action_id: str):
     if invocation.mode in {"print", "svg-print"}:
         if not valid_csrf():
             return _print_response(part_id, {"error": "Reload this page and try again."}, 403)
-        try:
-            base_url = current_app.config["PRINT_SERVER_URL"]
-            printer = invocation.print_server_printer_name
-            printer = current_app.config["PRINT_SERVER_PRINTER_IDS"].get(printer, printer)
-            if invocation.mode == "svg-print":
-                # Keep the PDF scoped to this print job. The standalone conversion action
-                # still writes a PDF into the part's file inventory.
-                with TemporaryDirectory(prefix="parts-print-") as folder:
-                    pdf_path = Path(folder) / source_path.with_suffix(".pdf").name
-                    command = [*invocation.command[:-1], f"--export-filename={pdf_path}"]
-                    svg_print_runner.convert_svg_to_pdf(command, pdf_path, invocation.cwd)
-                    receipt = print_client.submit_pdf(base_url, pdf_path, printer)
-            else:
-                receipt = print_client.submit_pdf(base_url, source_path, printer)
-        except print_client.PrintServerError as exc:
-            return _print_response(part_id, {"error": str(exc)}, exc.status)
-        except (OSError, subprocess.SubprocessError):
-            current_app.logger.exception("Could not prepare the document for printing")
-            return _print_response(part_id, {"error": "Could not prepare the PDF for printing."}, 500)
-
-        receipt["status_url"] = url_for("parts.print_job_status", job_id=receipt["id"])
-        return _print_response(part_id, receipt, 202)
+        return _submit_print(part_id, source_path, invocation)
 
     if invocation.mode == "launch":
         generation_runner.launch_detached_command(invocation.command or [], cwd=invocation.cwd)
@@ -419,6 +403,55 @@ def run_part_file_action(part_id: str, relative_path: str, action_id: str):
         return redirect(url_for("parts.part_detail", part_id=part_id))
 
     abort(400)
+
+
+@parts_blueprint.post("/parts/<part_id>/quick-print/<code>")
+def quick_print(part_id: str, code: str):
+    part = _load_part_or_404(part_id)
+    action_id = file_actions.PRINT_SHORTCUTS.get(code)
+    if not action_id:
+        abort(404)
+    if not valid_csrf():
+        return _print_response(part_id, {"error": "Reload this page and try again."}, 403)
+
+    # Files can be regenerated while Explore is open. Resolve at submission.
+    part_dir = Path(part["part_dir"])
+    designs = file_actions.oomp_print_designs(part_dir, part_dir.rglob("*"))
+    relative = file_actions.shortcut_design(designs, code)
+    source = _resolve_part_file_path(part, relative) if relative else None
+    if source is None:
+        message = "No OOMP postcard or label is available." if code == "PP" else "No OOMP label is available."
+        return _print_response(part_id, {"error": message}, 404)
+    if source.suffix.lower() == ".svg":
+        action_id = "svg-" + action_id
+    action = file_actions.get_file_action(action_id)
+    return _submit_print(part_id, source, action.build_invocation(source))
+
+
+def _submit_print(part_id: str, source_path: Path, invocation: file_actions.FileActionInvocation):
+    try:
+        base_url = current_app.config["PRINT_SERVER_URL"]
+        printer = invocation.print_server_printer_name
+        printer = current_app.config["PRINT_SERVER_PRINTER_IDS"].get(printer, printer)
+        if invocation.mode == "svg-print":
+            # Keep the PDF scoped to this print job. The standalone conversion action
+            # still writes a PDF into the part's file inventory.
+            with TemporaryDirectory(prefix="parts-print-") as folder:
+                pdf_path = Path(folder) / source_path.with_suffix(".pdf").name
+                command = [*invocation.command[:-1], f"--export-filename={pdf_path}"]
+                svg_print_runner.convert_svg_to_pdf(command, pdf_path, invocation.cwd)
+                receipt = print_client.submit_pdf(base_url, pdf_path, printer)
+        else:
+            receipt = print_client.submit_pdf(base_url, source_path, printer)
+    except print_client.PrintServerError as exc:
+        return _print_response(part_id, {"error": str(exc)}, exc.status)
+    except (OSError, subprocess.SubprocessError):
+        current_app.logger.exception("Could not prepare the document for printing")
+        return _print_response(part_id, {"error": "Could not prepare the PDF for printing."}, 500)
+
+    receipt["source_name"] = source_path.name
+    receipt["status_url"] = url_for("parts.print_job_status", job_id=receipt["id"])
+    return _print_response(part_id, receipt, 202)
 
 
 def _print_response(part_id: str, payload: dict, status: int):

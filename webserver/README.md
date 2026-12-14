@@ -15,6 +15,12 @@ The default host is `127.0.0.1`, and both host and port are configurable through
 Part source directories are configurable through `config_part_source.yaml`.
 Restart the server after changing Python code or templates so both load together.
 
+## LAN hostnames
+
+Open the app at its root using an HTTP URL such as `http://oomp.bv/`. Other DNS names pointing at that server work in the same way. If the app uses a port other than 80, include it in the URL. Navigation, forms and asset links follow the hostname in the browser.
+
+Create the name-to-IP record in the DNS service used by the visiting devices. In `config_port.yaml`, `host` is the listening interface (`0.0.0.0` for LAN access). DNS aliases do not require entries in this file or changes to the project folder.
+
 ## Main Behaviors
 
 - `/` redirects to `/explore`
@@ -42,6 +48,18 @@ Print actions upload a PDF to the print server's `POST /api/v1/jobs` endpoint an
 
 `PRINT_SERVER_URL` sets the print server origin and defaults to `http://192.168.1.230:5678`. The apps use the configured printer IDs for postcard, A4 and the label formats. Set `PRINT_SERVER_LABEL_3_2_ID` if the 3 × 2 label printer uses a different ID from `label_3_2_739154`. An app factory caller can override the full `PRINT_SERVER_PRINTER_IDS` mapping.
 
+Explore offers the following print shortcuts on parts with OOMP artwork.
+
+| Button | Printer | Artwork |
+| --- | --- | --- |
+| PP | Postcard | OOMP postcard if present, otherwise the OOMP label |
+| L21 | 2 × 1 label | OOMP label |
+| L32 | 3 × 2 label | OOMP label |
+| L64 | 6 × 4 label | OOMP label |
+| A4 | A4 | OOMP label |
+
+Both `postcard_oomp` / `oomp_postcard` and `label_oomp` / `oomp_label` are recognized, with PDF and SVG support. The server checks the part folder at submission, preferring the shallowest matching file and then PDF at the same depth. Unavailable designs have no shortcut. File inventory buttons and their legend use the same printer codes. Each file action prints the file in its row.
+
 ## Inline editing
 
 Manual Attributes on each part page save one field at a time to `working_manual.yaml`. Enter saves, Escape cancels, and Shift+Enter adds a new line in Content. The Add Item page remains a form for creating a record.
@@ -52,6 +70,7 @@ The default deployment uses a trusted local network. Set `PART_MANUAL_EDIT_ENABL
 
 ## Styling Structure
 
+- The [oomlout digital house style](DESIGN.md) defines the palette, typography, component geometry and inline editing standard. Fonts and Lucide icons are served locally.
 - Design tokens live in `static/style.css` under `:root`
 - Shared layout and component classes are defined in `style.css`
 - The reusable Jinja editor lives in `templates/components/inline_edit.html` and is driven by `static/inline_edit.js`
@@ -100,4 +119,6 @@ The default deployment uses a trusted local network. Set `PART_MANUAL_EDIT_ENABL
 - `config_form_base.yaml` is the default add-form config
 - `config_form.yaml` overrides it whenever that file exists
 - The default generic family exposes `taxonomy_1` through `taxonomy_15`
-- The webserver now records raw validated form values and does not perform taxonomy mapping
+- Add item saves each submission under `options` in the project-root `working_manual.yaml`. The population stage reads this list on every run alongside the built-in parts.
+- Entries with explicit taxonomy use that path. The hole-cover form derives a part ID from the diameter, depth and top-hole diameter. Other entries without taxonomy use their position in the manual list.
+- Run generation, then reload Explore to see new parts. The × beside a selected taxonomy level returns to its parent and keeps the applied search and sort.

@@ -1,22 +1,9 @@
-{% macro icon(name) %}
-  {# Icons from Lucide, ISC license in static/LUCIDE-LICENSE.txt. #}
-  <svg class="inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-       stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    {% if name == "pencil" %}
-      <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/>
-      <path d="m15 5 4 4"/>
-    {% elif name == "check" %}
-      <path d="M20 6 9 17l-5-5"/>
-    {% elif name == "x" %}
-      <path d="m18 6-12 12M6 6l12 12"/>
-    {% endif %}
-  </svg>
-{% endmacro %}
-
+{% from "components/icon.html" import icon %}
 {% macro inline_edit(field, value, endpoint, editable, value_limit=4096) %}
   {% set control = field.input_type|default('text') %}
   {% set choices = field.choices|default({}) %}
   {% set blank = 'Not set' %}
+  {% set status_id = 'inline-status-' ~ field.name %}
   {% if control == 'boolean' and value in ['true', 'false'] %}
     {% set label = 'On' if value == 'true' else 'Off' %}
   {% elif control == 'select' %}
@@ -36,27 +23,27 @@
         </button>
         <div class="inline-field__editor" data-inline-editor hidden>
           {% if control == 'textarea' %}
-            <textarea class="input" data-inline-input aria-label="{{ field.label }}" rows="3" maxlength="{{ value_limit }}"{% if field.required %} required{% endif %}></textarea>
+            <textarea class="input" data-inline-input aria-label="{{ field.label }}" aria-describedby="{{ status_id }}" aria-description="Enter to save. Shift+Enter for a new line." rows="3" maxlength="{{ value_limit }}"{% if field.required %} required{% endif %}></textarea>
           {% elif control == 'select' %}
-            <select class="input" data-inline-input aria-label="{{ field.label }}"{% if field.required %} required{% endif %}>
+            <select class="input" data-inline-input aria-label="{{ field.label }}" aria-describedby="{{ status_id }}"{% if field.required %} required{% endif %}>
               <option value="">{{ blank }}</option>
               {% if value and value not in choices %}<option value="{{ value }}" disabled>{{ value }}</option>{% endif %}
               {% for key, text in choices.items() %}<option value="{{ key }}">{{ text }}</option>{% endfor %}
             </select>
           {% elif control == 'boolean' %}
             <label class="inline-field__switch">
-              <input data-inline-input type="checkbox" role="switch" aria-label="{{ field.label }}">
+              <input data-inline-input type="checkbox" role="switch" aria-label="{{ field.label }}" aria-describedby="{{ status_id }}">
               <span class="inline-field__track" aria-hidden="true"></span>
             </label>
           {% else %}
-            <input class="input" data-inline-input type="{{ control }}" aria-label="{{ field.label }}"
+            <input class="input" data-inline-input type="{{ control }}" aria-label="{{ field.label }}" aria-describedby="{{ status_id }}"
                    {% if control == 'number' %}step="any"{% elif control == 'text' %}maxlength="{{ value_limit }}"{% endif %}
                    {% if field.required %}required{% endif %} autocomplete="off">
           {% endif %}
           <button class="inline-field__action inline-field__action--save" type="button" data-inline-save aria-label="Save {{ field.label }}">{{ icon('check') }}</button>
           <button class="inline-field__action" type="button" data-inline-cancel aria-label="Cancel editing {{ field.label }}">{{ icon('x') }}</button>
         </div>
-        <p class="inline-field__status" data-inline-status role="status"></p>
+        <p id="{{ status_id }}" class="inline-field__status" data-inline-status role="status" aria-atomic="true"></p>
       {% else %}
         <span class="inline-field__readonly">{{ label }}</span>
       {% endif %}

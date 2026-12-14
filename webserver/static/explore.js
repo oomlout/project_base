@@ -12,10 +12,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const collapseTaxonomy = (collapsed) => {
       taxonomyToggle.setAttribute("aria-expanded", collapsed ? "false" : "true");
       taxonomyPanel.classList.toggle("is-collapsed", collapsed);
-      const stateNode = taxonomyToggle.querySelector(".taxonomy-toggle__state");
-      if (stateNode) {
-        stateNode.textContent = collapsed ? "Collapsed" : "Open";
-      }
       window.localStorage.setItem(taxonomyStorageKey, collapsed ? "true" : "false");
     };
 

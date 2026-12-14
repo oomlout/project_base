@@ -10,6 +10,13 @@ from webserver.services import generation_runner
 actions_blueprint = Blueprint("actions", __name__)
 
 
+def _return_to_page():
+    previous = request.referrer
+    if previous and previous.startswith(request.url_root):
+        return redirect(previous)
+    return redirect(url_for("explore.explore"))
+
+
 @actions_blueprint.post("/reload/fast")
 def reload_fast():
     _, ui_changed = reload_ui_config(current_app)
@@ -27,7 +34,7 @@ def reload_fast():
         flash(f"Removed {summary.removed} missing entries from cache.", "success")
     for error in summary.errors:
         flash(error, "error")
-    return redirect(request.referrer or url_for("explore.explore"))
+    return _return_to_page()
 
 
 @actions_blueprint.post("/reload/all")
@@ -41,14 +48,14 @@ def reload_all():
     )
     for error in summary.errors:
         flash(error, "error")
-    return redirect(request.referrer or url_for("explore.explore"))
+    return _return_to_page()
 
 
 @actions_blueprint.post("/generation/run")
 def run_generation():
     generation_runner.launch_generation(Path(current_app.config["REPO_ROOT"]))
     flash("Launched action_make_all.py in a separate cmd window.", "success")
-    return redirect(request.referrer or url_for("explore.explore"))
+    return _return_to_page()
 
 
 @actions_blueprint.post("/git/run")
@@ -58,4 +65,4 @@ def run_git():
         cwd=Path(current_app.config["REPO_ROOT"]),
     )
     flash("Launched a_git.bat in a separate cmd window.", "success")
-    return redirect(request.referrer or url_for("explore.explore"))
+    return _return_to_page()

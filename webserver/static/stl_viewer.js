@@ -9,7 +9,9 @@ function createViewer(canvas) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.setPixelRatio(window.devicePixelRatio);
   renderer.setSize(width, height, false);
-  renderer.setClearColor(0xffffff);
+  const theme = getComputedStyle(canvas);
+  const color = (token) => theme.getPropertyValue(token).trim();
+  renderer.setClearColor(color("--surface-panel"));
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(45, width / height, 0.01, 10000);
@@ -54,14 +56,14 @@ function createViewer(canvas) {
         controls.update();
 
         const material = new THREE.MeshLambertMaterial({
-          color: 0xb2d44e,
+          color: color("--accent-primary"),
         });
         scene.add(new THREE.Mesh(geometry, material));
 
         // Edge highlight overlay
         const edges = new THREE.EdgesGeometry(geometry, 20);
         const lineMat = new THREE.LineBasicMaterial({
-          color: 0x7aaa18,
+          color: color("--accent-deep"),
           transparent: true,
           opacity: 0.45,
         });

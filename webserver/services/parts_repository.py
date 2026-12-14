@@ -207,7 +207,8 @@ def build_part_snapshot(part_dir: Path) -> dict[str, Any]:
     image_relative_paths: list[str] = []
     tracked_signatures: dict[str, tuple[int, int]] = {}
 
-    for file_path in sorted(part_dir.rglob("*")):
+    paths = sorted(part_dir.rglob("*"))
+    for file_path in paths:
         if not file_path.is_file():
             continue
         relative_path = file_path.relative_to(part_dir).as_posix()
@@ -220,6 +221,7 @@ def build_part_snapshot(part_dir: Path) -> dict[str, Any]:
 
     return {
         "file_count": file_count,
+        "print_designs": file_actions.oomp_print_designs(part_dir, paths),
         "image_relative_paths": tuple(image_relative_paths),
         "tracked_signatures": tracked_signatures,
     }
@@ -375,6 +377,7 @@ def load_part_record(
         "image_relative_paths": image_relative_paths,
         "image_index_by_relative_path": image_index_by_relative_path,
         "file_count": snapshot["file_count"],
+        "print_designs": snapshot["print_designs"],
         "image_count": len(image_relative_paths),
         "working_yaml": data,
         "working_manual": working_manual,

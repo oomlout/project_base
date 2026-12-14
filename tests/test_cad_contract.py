@@ -1,8 +1,10 @@
 """Shared project CAD contract tests; no CAD process is started."""
 import copy
+from contextlib import chdir
 import importlib.util
 from pathlib import Path
 import sys
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
@@ -25,7 +27,8 @@ class CadContractTests(unittest.TestCase):
         helpers=SimpleNamespace(build_oomp_id=lambda item:'sample',write_extras=writer)
         with patch.dict(sys.modules,{'oomp_populate_helper':helpers,'working_oomp_populate_extra_detail':SimpleNamespace(main=lambda **kwargs:None)}):
             populate=load('population_contract',PROJECT/'working_oomp_populate.py')
-            populate.main()
+            with TemporaryDirectory() as project, chdir(project):
+                populate.main()
         options=writer.call_args.args[0]
         self.assertTrue(options)
         for option in options:
@@ -38,6 +41,30 @@ class CadContractTests(unittest.TestCase):
                     self.assertIs(type(option['oobb_details'][flag]),bool)
                 if flag in option:
                     self.assertEqual(option['oobb_details'][flag],option[flag])
+
+    def test_populate_rereads_manual_parts_and_keeps_dimension_variants(self):
+        writer = Mock()
+        modules = {
+            "oomp_populate_helper": SimpleNamespace(build_oomp_id=Mock(), write_extras=writer),
+            "working_oomp_populate_extra_detail": SimpleNamespace(main=Mock()),
+        }
+        with TemporaryDirectory() as project, chdir(project), patch.dict(sys.modules, modules):
+            populate = load("manual_population", PROJECT / "working_oomp_populate.py")
+            source = Path("working_manual.yaml")
+            source.write_text("options:\n- {type_name: hole_cover, diameter: 40, depth: 15, hole_top_diameter: 30}\n")
+            populate.main()
+            first = writer.call_args.args[0][1]
+            self.assertEqual(first["oobb_details"]["oobb_type"], "hole_cover")
+            with source.open("a") as handle:
+                handle.write("- {type_name: hole_cover, diameter: 45, depth: 15, hole_top_diameter: 30}\n")
+                handle.write("- {taxonomy_1: hardware, taxonomy_2: bearing}\n")
+            saved = source.read_bytes()
+            populate.main()
+            _, original, variant, bearing = writer.call_args.args[0]
+            self.assertEqual(original, first)
+            self.assertNotEqual(original["taxonomy_4"], variant["taxonomy_4"])
+            self.assertEqual(bearing["taxonomy_2"], "bearing")
+            self.assertEqual(source.read_bytes(), saved)
 
     def test_scad_dispatches_type_instead_of_variant_and_skips_disabled(self):
         selected=Mock(side_effect=RuntimeError('selected type'))

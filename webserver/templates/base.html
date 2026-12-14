@@ -1,13 +1,11 @@
+{% from "components/icon.html" import icon %}
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#123832">
+    <meta name="theme-color" content="#121212">
     <title>{% block title %}{{ app_title }}{% endblock %}</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     {% block head_extra %}{% endblock %}
   </head>
@@ -15,45 +13,30 @@
     {% set endpoint = request.endpoint or '' %}
     <a class="skip-link" href="#main-content">Skip to content</a>
     <div class="app-shell">
-      <aside class="sidebar">
-        <div class="sidebar__brand">
-          <a class="site-title" href="{{ url_for('explore.explore') }}">{{ app_title }}</a>
-        </div>
-
-        <nav class="sidebar__nav">
-          <a
-            class="sidebar__link{% if endpoint.startswith('explore.') or endpoint.startswith('parts.') %} is-active{% endif %}"
-            href="{{ url_for('explore.explore') }}"
-            {% if endpoint.startswith('explore.') or endpoint.startswith('parts.') %}aria-current="page"{% endif %}
-          >Explore</a>
-          <a
-            class="sidebar__link{% if endpoint.startswith('short_names.') %} is-active{% endif %}"
-            href="{{ url_for('short_names.short_names') }}"
-            {% if endpoint.startswith('short_names.') %}aria-current="page"{% endif %}
-          >Short Names</a>
-          <a
-            class="sidebar__link{% if endpoint.startswith('manual.') %} is-active{% endif %}"
-            href="{{ url_for('manual.add_item') }}"
-            {% if endpoint.startswith('manual.') %}aria-current="page"{% endif %}
-          >Add Item</a>
+      <header class="site-header">
+        <a class="brand" href="{{ url_for('explore.explore') }}">
+          <span class="brand__plate" aria-hidden="true"></span>
+          <strong>oomlout</strong><span class="brand__app">{{ app_title }}</span>
+        </a>
+        <nav class="main-nav" aria-label="Main navigation">
+          {% for target, label, glyph, active in [
+            ('explore.explore', 'Explore', 'panels-top-left', endpoint.startswith(('explore.', 'parts.'))),
+            ('short_names.short_names', 'Short names', 'tags', endpoint.startswith('short_names.')),
+            ('manual.add_item', 'Add item', 'plus', endpoint.startswith('manual.'))
+          ] %}
+            <a href="{{ url_for(target) }}"{% if active %} aria-current="page"{% endif %}>{{ icon(glyph) }} {{ label }}</a>
+          {% endfor %}
         </nav>
-
-        <div class="sidebar__section">
-          <p class="sidebar__label">Actions</p>
-          <form method="post" action="{{ url_for('actions.reload_fast') }}">
-            <button class="sidebar__action" type="submit">Reload Fast</button>
-          </form>
-          <form method="post" action="{{ url_for('actions.reload_all') }}">
-            <button class="sidebar__action" type="submit">Reload All</button>
-          </form>
-          <form method="post" action="{{ url_for('actions.run_generation') }}">
-            <button class="sidebar__action sidebar__action--accent" type="submit">Run Generation</button>
-          </form>
-          <form method="post" action="{{ url_for('actions.run_git') }}">
-            <button class="sidebar__action sidebar__action--accent" type="submit">Git Update</button>
-          </form>
-        </div>
-      </aside>
+        <details class="tools-menu">
+          <summary>{{ icon('settings-2') }} Tools {{ icon('chevron-down') }}</summary>
+          <div class="tools-menu__items">
+            {% for target, label in [('actions.reload_fast', 'Reload fast'), ('actions.reload_all', 'Reload all'),
+                                     ('actions.run_generation', 'Run generation'), ('actions.run_git', 'Git update')] %}
+              <form method="post" action="{{ url_for(target) }}"><button type="submit">{{ label }}</button></form>
+            {% endfor %}
+          </div>
+        </details>
+      </header>
 
       <main id="main-content" class="content-shell">
         <div class="page-content">

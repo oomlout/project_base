@@ -122,11 +122,21 @@ def _load_manual_document(manual_path: Path) -> dict[str, Any]:
     raise ValidationError(f"{manual_path} is not a valid manual entry file.")
 
 
-def _canonical_manual_document(document: dict[str, Any]) -> dict[str, Any]:
-    options = document.get("options", [])
-    if not isinstance(options, list):
-        options = []
-    return {"options": options}
+def load_manual_options(manual_path: Path) -> list[dict[str, Any]]:
+    """Read durable Add item options, including older entry formats."""
+    return _load_manual_document(manual_path)["options"]
+
+
+def _write_yaml_atomically(path: Path, document: dict[str, Any]) -> None:
+    temporary_path = None
+    try:
+        with NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as handle:
+            temporary_path = Path(handle.name)
+            yaml.safe_dump(document, handle, allow_unicode=False, sort_keys=False)
+        temporary_path.replace(path)
+    finally:
+        if temporary_path is not None:
+            temporary_path.unlink(missing_ok=True)
 
 
 def load_yaml_mapping(document_path: Path) -> dict[str, Any]:
@@ -217,17 +227,7 @@ def write_part_manual_fields(document_path: Path, changes: dict[str, Any]) -> di
                 document[name] = value
 
         if document:
-            temporary_path = None
-            try:
-                with NamedTemporaryFile(
-                    mode="w", encoding="utf-8", dir=path.parent, delete=False,
-                ) as handle:
-                    temporary_path = Path(handle.name)
-                    yaml.safe_dump(document, handle, allow_unicode=False, sort_keys=False)
-                temporary_path.replace(path)
-            finally:
-                if temporary_path is not None:
-                    temporary_path.unlink(missing_ok=True)
+            _write_yaml_atomically(path, document)
         else:
             path.unlink(missing_ok=True)
 
@@ -240,14 +240,13 @@ def write_manual_entry(
     family_config: dict[str, Any],
 ) -> dict[str, Any]:
     values = build_form_response(form_data, family_config)
-    document = _canonical_manual_document(_load_manual_document(Path(manual_path)))
-    options = document.setdefault("options", [])
-    options.append(values)
-
     manual_path = Path(manual_path)
-    manual_path.parent.mkdir(parents=True, exist_ok=True)
-    with manual_path.open("w", encoding="utf-8") as handle:
-        yaml.safe_dump(document, handle, allow_unicode=False, sort_keys=False)
+    with _part_manual_lock:
+        document = _load_manual_document(manual_path)
+        options = document["options"]
+        options.append(values)
+        manual_path.parent.mkdir(parents=True, exist_ok=True)
+        _write_yaml_atomically(manual_path, document)
 
     return {
         "target_file": manual_path,

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Callable
+from typing import Callable, Iterable
 
 
 CommandBuilder = Callable[[Path, Path], list[str]]
@@ -161,7 +161,7 @@ FILE_ACTIONS: tuple[FileActionDefinition, ...] = (
     ),
     FileActionDefinition(
         id="print-label",
-        label="Print Label",
+        label="Print Label (6 × 4)",
         suffixes=(".pdf",),
         print_server_printer_selection=7,
         print_server_printer_name="label_6_4",
@@ -175,7 +175,7 @@ FILE_ACTIONS: tuple[FileActionDefinition, ...] = (
     ),
     FileActionDefinition(
         id="print-label-2-1",
-        label="Print Label 2 1",
+        label="Print Label (2 × 1)",
         suffixes=(".pdf",),
         print_server_printer_selection=9,
         print_server_printer_name="label_2_1",
@@ -189,14 +189,14 @@ FILE_ACTIONS: tuple[FileActionDefinition, ...] = (
     ),
     FileActionDefinition(
         id="print-label-3-2",
-        label="Print Label 3 x 2",
+        label="Print Label (3 × 2)",
         suffixes=(".pdf",),
         print_server_printer_selection=8,
         print_server_printer_name="label_3_2",
     ),
     FileActionDefinition(
         id="svg-print-label",
-        label="Print Label",
+        label="Print Label (6 × 4)",
         suffixes=(".svg",),
         print_server_printer_selection=7,
         print_server_printer_name="label_6_4",
@@ -214,7 +214,7 @@ FILE_ACTIONS: tuple[FileActionDefinition, ...] = (
     ),
     FileActionDefinition(
         id="svg-print-label-2-1",
-        label="Print Label 2 1",
+        label="Print Label (2 × 1)",
         suffixes=(".svg",),
         print_server_printer_selection=9,
         print_server_printer_name="label_2_1",
@@ -232,7 +232,7 @@ FILE_ACTIONS: tuple[FileActionDefinition, ...] = (
     ),
     FileActionDefinition(
         id="svg-print-label-3-2",
-        label="Print Label 3 x 2",
+        label="Print Label (3 × 2)",
         suffixes=(".svg",),
         print_server_printer_selection=8,
         print_server_printer_name="label_3_2",
@@ -251,6 +251,44 @@ FILE_ACTIONS: tuple[FileActionDefinition, ...] = (
 )
 
 _FILE_ACTIONS_BY_ID = {action.id: action for action in FILE_ACTIONS}
+
+# The generated catalogue uses label_oomp / postcard_oomp. Some sources
+# use the reversed spelling. Only these designs qualify for Explore printing.
+_PRINT_DESIGNS = {
+    f"{stem}.{extension}": kind
+    for kind in ("label", "postcard")
+    for stem in (f"{kind}_oomp", f"oomp_{kind}")
+    for extension in ("pdf", "svg")
+}
+
+PRINT_SHORTCUTS = {
+    "PP": "print-postcard",
+    "L21": "print-label-2-1",
+    "L32": "print-label-3-2",
+    "L64": "print-label",
+    "A4": "print-a4",
+}
+
+
+def oomp_print_designs(part_dir: Path, paths: Iterable[Path]) -> dict[str, str]:
+    """Choose one printable file per design, preferring the part root, then PDF."""
+    root = part_dir.resolve()
+    candidates = []
+    for path in paths:
+        kind = _PRINT_DESIGNS.get(path.name.lower())
+        if kind and path.is_file() and path.resolve().is_relative_to(root):
+            relative = path.relative_to(part_dir)
+            candidates.append((len(relative.parts), path.suffix.lower() != ".pdf", relative.as_posix(), kind))
+    designs = {}
+    for _, _, relative_path, kind in sorted(candidates):
+        designs.setdefault(kind, relative_path)
+    return designs
+
+
+def shortcut_design(designs: dict[str, str], code: str) -> str | None:
+    if code == "PP" and "postcard" in designs:
+        return designs["postcard"]
+    return designs.get("label")
 
 
 def get_file_action(action_id: str) -> FileActionDefinition | None:

@@ -855,7 +855,7 @@ class WebserverAppTests(unittest.TestCase):
             response = client.get("/parts/warehouse_storage_tote_stackable_fullsize_size_210_count")
 
             self.assertEqual(response.status_code, 200)
-            self.assertIn(b"Manual Attributes", response.data)
+            self.assertIn(b"Manual attributes", response.data)
             self.assertIn(b'data-field="content"', response.data)
             self.assertIn(b'data-field="taxonomy"', response.data)
             self.assertNotIn(b"Save Manual Details", response.data)
@@ -922,6 +922,10 @@ class WebserverAppTests(unittest.TestCase):
             for action in ("print-label-2-1", "print-label-3-2", "print-label", "print-a4", "print-postcard"):
                 self.assertIn(f'/postcard.pdf/actions/{action}"'.encode(), response.data)
                 self.assertIn(f'/label.svg/actions/svg-{action}"'.encode(), response.data)
+            for code in file_actions.PRINT_SHORTCUTS:
+                button = f'class="file-list__action-number" aria-hidden="true">{code}</span>'.encode()
+                self.assertEqual(response.data.count(button), 2)  # PDF and SVG
+                self.assertIn(f'class="file-action-legend__number">{code}</span>'.encode(), response.data)
             self.assertIn(b"data-print-action", response.data)
             self.assertIn(b"data-print-feedback", response.data)
             self.assertNotIn(b'target="print-frame"', response.data)
@@ -964,7 +968,7 @@ class WebserverAppTests(unittest.TestCase):
             with patch.object(app, "update_template_context", side_effect=legacy_context):
                 legacy_page = client.get(f"/parts/{part_dir.name}")
             self.assertEqual(legacy_page.status_code, 200)
-            self.assertIn(b"Manual Attributes", legacy_page.data)
+            self.assertIn(b"Manual attributes", legacy_page.data)
             self.assertIn(b"actions/generate-stl", legacy_page.data)
             self.assertNotIn(b'data-print-action', legacy_page.data)
             self.assertNotIn(b'data-inline-editor', legacy_page.data)
@@ -1121,6 +1125,70 @@ class WebserverAppTests(unittest.TestCase):
                 self.assertEqual(submit.call_args.args[1:], (output, "label_3_2_739154"))
                 self.assertFalse(output.parent.exists())
                 self.assertFalse((part_dir / "label.pdf").exists())
+
+    def test_explore_print_shortcuts_resolve_current_oomp_artwork(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            parts = Path(temp_dir) / "parts"
+            folder = parts / "plate"
+            write_yaml(folder / "working.yaml", {"name": "Plate"})
+            label = folder / "label_oomp.pdf"
+            label.write_bytes(b"%PDF-label")
+            (folder / "label_oomp.svg").write_text("<svg/>")
+            (folder / "unrelated.pdf").write_bytes(b"%PDF-unrelated")
+            app = create_app({"TESTING": True, "PARTS_DIR": parts})
+            client = app.test_client()
+            base = "/parts/plate/quick-print/"
+            page = client.get("/explore").get_data(as_text=True)
+            printers = {"PP": "postcard", "L21": "label_2_1", "L32": "label_3_2_739154", "L64": "label_6_4", "A4": "a4"}
+            for code in printers:
+                self.assertIn(f'action="{base}{code}"', page)
+            with client.session_transaction() as session:
+                headers = {"Accept": "application/json", "X-CSRF-Token": session["csrf_token"]}
+
+            receipt = {"id": "f" * 32, "number": 1, "state": "queued"}
+            with (
+                patch("webserver.routes.parts.print_client.submit_pdf", side_effect=lambda *_: receipt.copy()) as submit,
+                patch("webserver.routes.parts.svg_print_runner.convert_svg_to_pdf") as convert,
+            ):
+                self.assertEqual(client.post(base + "PP", headers={"Accept": "application/json"}).status_code, 403)
+                self.assertEqual(client.post(base + "other", headers=headers).status_code, 404)
+                submit.assert_not_called()
+                self.assertEqual(client.post(base + "PP", headers=headers).status_code, 202)
+                self.assertEqual(submit.call_args.args[1:], (label, "postcard"))
+
+                # A newly generated postcard must win even on an already-open page.
+                postcard = folder / "oomp_postcard.svg"
+                postcard.write_text("<svg/>")
+                for code, printer in printers.items():
+                    with self.subTest(code=code):
+                        response = client.post(base + code, headers=headers)
+                        self.assertEqual(response.status_code, 202)
+                        if code == "PP":
+                            self.assertEqual(convert.call_args.args[0][1], str(postcard))
+                            self.assertEqual(submit.call_args.args[1:], (convert.call_args.args[1], printer))
+                        else:
+                            self.assertEqual(submit.call_args.args[1:], (label, printer))
+                self.assertEqual(convert.call_count, 1)
+
+                label.unlink()
+                (folder / "label_oomp.svg").unlink()
+                app.config["PARTS_CACHE"].reload_changed()
+                page = client.get("/explore").get_data(as_text=True)
+                self.assertIn(base + "PP", page)
+                self.assertNotIn(base + "A4", page)
+                submit.reset_mock()
+                for code in ("L21", "L32", "L64", "A4"):
+                    self.assertEqual(client.post(base + code, headers=headers).status_code, 404)
+                postcard.unlink()
+                self.assertEqual(client.post(base + "PP", headers=headers).status_code, 404)
+                submit.assert_not_called()
+
+                nested = folder / "artwork"
+                nested.mkdir()
+                (nested / "oomp_label.SVG").write_text("<svg/>")
+                (nested / "postcard_oomp.pdf").write_bytes(b"%PDF-postcard")
+                self.assertEqual(client.post(base + "PP", headers=headers).json["source_name"], "postcard_oomp.pdf")
+                self.assertEqual(client.post(base + "A4", headers=headers).json["source_name"], "oomp_label.SVG")
 
     def test_part_file_action_route_rejects_invalid_action(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:

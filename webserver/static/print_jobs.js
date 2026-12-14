@@ -51,7 +51,7 @@
     }
     event.preventDefault();
     const button = form.querySelector("button");
-    const feedback = form.closest(".file-list__item").querySelector("[data-print-feedback]");
+    const feedback = form.closest("[data-print-scope]").querySelector("[data-print-feedback]");
     if (button.getAttribute("aria-disabled") === "true") {
       return;
     }
@@ -75,7 +75,7 @@
         show(entry, label, result.error || "The print server rejected the job.", "error");
         return;
       }
-      await follow(result, entry, label);
+      await follow(result, entry, form.closest(".part-card") ? label + " · " + result.source_name : label);
     } catch {
       show(entry, label, "Could not confirm submission. Check the print server before submitting again.", "error");
     } finally {
