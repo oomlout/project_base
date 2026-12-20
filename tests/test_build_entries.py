@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 PROJECT = Path(__file__).resolve().parents[1]
 BACKENDS = (
-    "working_oomp_populate", "working_oomp", "working_scad",
+    "working_oomp_populate", "working_oomp", "working_scad", "working_printed_pieces",
     "working_svg", "working_action", "working_solidcraft",
 )
 
@@ -108,6 +108,7 @@ class BuildEntryTests(unittest.TestCase):
         for filename in ("action_make_scad.py", "action_make_scad_no_stl.py"):
             with self.subTest(filename=filename):
                 calls = run_entry(filename, run_solidcraft=True)
-                self.assertEqual([name for name, _ in calls], [
-                    "working_oomp_populate", "working_oomp", "working_scad",
-                ])
+                expected = ["working_oomp_populate", "working_oomp", "working_scad"]
+                if filename == "action_make_scad.py":
+                    expected.append("working_printed_pieces")
+                self.assertEqual([name for name, _ in calls], expected)

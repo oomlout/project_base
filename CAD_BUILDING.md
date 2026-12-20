@@ -260,3 +260,18 @@ For cylinder print layouts, a covering Z slice is expressed directly through
 the cylinder depths when it is provably equivalent. This avoids a final large
 Boolean cut through an already perforated model.
 
+
+## Indexed OOBB printed pieces
+
+Use the print layout's instance list in populate. Materialize it under `oobb_details.printed_pieces` in the parent `working.yaml`. Each record carries a positive permanent `index`, unique physical `role`, readable `name`, `plate` and filament `slot`. Set `source` to the basename without an extension when several instances share a source. Default sources are `3dpr_<role>.scad` and `3dpr_<role>.stl`. Supply standalone exports in print orientation. For a single-object design, `source="3dpr"` uses the parent pair.
+
+```python
+pieces = []
+pieces.append(dict(index=1, role="left", name="Left frame", plate=1, slot=2, source="3dpr_frame"))
+pieces.append(dict(index=2, role="right", name="Right frame", plate=2, slot=2, source="3dpr_frame"))
+details["printed_pieces"] = pieces
+```
+
+Run `python action_make_all.py` to include the publisher after SCAD and STL generation. Use `python working_printed_pieces.py` for existing exports. Designs without this field are skipped. Install PyYAML and Blender with Cycles and the STL importer. Set `BLENDER_EXE` if Blender is outside PATH. Slots 1, 2 and 3 default to black, teal and yellow. Set `color` or `eye` per instance to override the render.
+
+Read `parts/<id>/pieces.json` for each `part_N/` folder, SCAD, STL, PNG, piece YAML, README and URLs. Copy `oomp_labels.py` and `bip_39_wordlist.txt` alongside the publisher. Call `printed_codes(parent)` for the six-character MD5 alpha and four-word BIP39 labels. Append `_N` after the complete parent codes, including for raw MD5 and OOMP links. Keep the underscore on labels. The redirect generator also accepts the index without the final underscore. Preserve published indexes when the layout changes. Use `book_part(row, project_url)` for a quantity-one book entry. Include its short link on the Parts page, step panel and README. The redirect build follows publication to GitHub. See the [OOBB guide](https://github.com/oomlout/oomlout_oobb_version_5/blob/main/PRINTED_PIECES.md) for verification.

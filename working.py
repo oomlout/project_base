@@ -59,6 +59,9 @@ def run(**kwargs):
             kwargs2["typ"] = "all"
         import working_scad
         working_scad.main(**kwargs2)
+        if kwargs.get("generate_stl", False):
+            import working_printed_pieces
+            working_printed_pieces.main(**kwargs_2)
 
     #add run_svg
     if kwargs.get("run_svg", False):        

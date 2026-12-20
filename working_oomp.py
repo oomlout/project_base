@@ -73,6 +73,9 @@ def create_generic(**kwargs):
                     for deet in data:
                         part[deet] = data[deet]
 
+        # Templates run before add_parts writes the final working.yaml.
+        part.update(oomp.alpha_identifiers(oomp.get_id(**part)))
+
         #working with variables
         if True:
             if "content" in part:

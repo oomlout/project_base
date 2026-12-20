@@ -27,8 +27,8 @@ Create the name-to-IP record in the DNS service used by the visiting devices. In
 - explore view loads from an in-memory cache built at startup
 - explore results are shown as dense horizontal rows for faster scanning
 - explore now supports sort selection in addition to taxonomy and text filtering
-- `/short_names` lists cached parts by `md5_6` and `bip_39` short names with live narrowing
-- `/id/<extra>` resolves unique part ids, `md5_6`, `bip_39_2_word_*`, or `bip_39_3_word_*` matches
+- `/short_names` shows six-character MD5 alpha codes and four-word BIP39 labels with live narrowing
+- `/id/<extra>` resolves unique part IDs, six-character alpha codes and four BIP39 words. Raw MD5, earlier alpha codes and shorter stored word aliases remain searchable.
 - `Reload Fast` only refreshes new or changed part folders
 - `Reload Fast` promotes itself to a full rebuild if `config_ui.yaml` changes
 - `Reload All` rebuilds the cache from disk

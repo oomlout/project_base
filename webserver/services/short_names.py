@@ -3,9 +3,10 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from oomp_labels import alpha_codes, digest_for, printed_codes
 from webserver.services import parts_repository
 
-MD5_KEYS = ("md5_6", "md5_6_alpha", "md5_6_upper", "md5_6_alpha_upper")
+MD5_KEYS = ("md5_6", "md5_6_alpha", "md5_6_upper", "md5_6_alpha_upper", "md5_6_alpha_legacy")
 BIP39_2_KEYS = (
     "bip_39_2_word_space",
     "bip39_2_word",
@@ -67,7 +68,7 @@ def normalize_words(value: str) -> str:
 
 
 def search_mode(query: str) -> str:
-    return "bip39" if any(char.isspace() for char in str(query or "")) else "md5_6"
+    return "bip39" if re.search(r"[\s_-]", str(query or "")) else "md5_6"
 
 
 def build_short_name_entry(part: dict[str, Any]) -> dict[str, Any]:
@@ -75,6 +76,7 @@ def build_short_name_entry(part: dict[str, Any]) -> dict[str, Any]:
     if not isinstance(data, dict):
         data = {}
     md5_6 = _first_value(data, MD5_KEYS)
+    alpha = _first_value(data, ("md5_6_alpha", "md5_6_alpha_upper"))
     md5_values = _all_values(data, MD5_KEYS)
     bip39_2_word = _first_value(data, BIP39_2_KEYS)
     bip39_3_word = _first_value(data, BIP39_3_KEYS)
@@ -94,15 +96,25 @@ def build_short_name_entry(part: dict[str, Any]) -> dict[str, Any]:
         )
         if str(data.get(key, "") or "").strip()
     ]
-    bip39_search = normalize_words(f"{bip39_2_word} {bip39_3_word}")
+    four = _first_value(data, ("bip_39_4_word_space", "bip_39_4_word_underscore", "bip39_4"))
+    identity = data.get("oomp_id") or data.get("id")
+    digest = data.get("md5") or (digest_for(identity) if identity else "")
+    if re.fullmatch(r"[0-9a-fA-F]{32}", str(digest)):
+        alpha, four = printed_codes(data)
+        md5_values.extend(alpha_codes(digest))
+    if four:
+        bip39_values.append(four)
+    bip39_search = normalize_words(f"{four} {bip39_2_word} {bip39_3_word}")
     return {
         **part,
         "short_names": {
             "md5_6": md5_6,
+            "md5_6_alpha": alpha if len(alpha) == 6 else "",
+            "bip39_4_word": normalize_words(four),
             "bip39_2_word": bip39_2_word,
             "bip39_3_word": bip39_3_word,
             "md5_6_search": normalize_code(md5_6),
-            "md5_6_search_values": [normalize_code(value) for value in md5_values if normalize_code(value)],
+            "md5_6_search_values": [normalize_code(value) for value in dict.fromkeys(md5_values) if normalize_code(value)],
             "bip39_search": bip39_search,
             "bip39_exact_values": bip39_values,
         },

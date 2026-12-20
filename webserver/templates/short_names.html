@@ -21,7 +21,7 @@
           type="search"
           name="q"
           value="{{ query }}"
-          placeholder="md5_6 or bip_39 words"
+          placeholder="Six-character alpha code or four BIP39 words"
           autocomplete="off"
         >
       </div>
@@ -94,22 +94,21 @@
             </h3>
             <p class="result-row__id">{{ part.id }}</p>
             <div class="meta-pill-row result-row__meta short-name-row__codes">
-              {% if part.short_names.md5_6 %}
+              {% if part.short_names.md5_6_alpha %}
+                <span class="meta-pill meta-pill--code">MD5 alpha {{ part.short_names.md5_6_alpha }}</span>
+              {% elif part.short_names.md5_6 %}
                 <span class="meta-pill meta-pill--code">md5_6 {{ part.short_names.md5_6 }}</span>
               {% endif %}
-              {% if part.short_names.bip39_2_word %}
-                <span class="meta-pill">{{ part.short_names.bip39_2_word }}</span>
-              {% endif %}
-              {% if part.short_names.bip39_3_word %}
-                <span class="meta-pill">{{ part.short_names.bip39_3_word }}</span>
+              {% if part.short_names.bip39_4_word %}
+                <span class="meta-pill">{{ part.short_names.bip39_4_word }}</span>
               {% endif %}
             </div>
           </div>
 
           <div class="result-row__actions">
             <a class="button button--ghost button--small" href="{{ url_for('parts.part_detail', part_id=part.id) }}">Open</a>
-            {% if part.short_names.md5_6 %}
-              <a class="button button--ghost button--small" href="{{ url_for('short_names.resolve_shortlink', extra=part.short_names.md5_6) }}">Link</a>
+            {% if part.short_names.md5_6_alpha or part.short_names.md5_6 %}
+              <a class="button button--ghost button--small" href="{{ url_for('short_names.resolve_shortlink', extra=part.short_names.md5_6_alpha or part.short_names.md5_6) }}">Link</a>
             {% endif %}
           </div>
         </article>

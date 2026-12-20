@@ -393,6 +393,24 @@ class WebserverAppTests(unittest.TestCase):
             self.assertEqual(response.status_code, 200)
             self.assertIn(b"Warehouse Storage Tote Stackable Fullsize Size 210 Count", response.data)
 
+    def test_short_names_refresh_legacy_codes_and_retain_lookup_aliases(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            name = "hardware_nut_m6"
+            write_yaml(root / "parts" / name / "working.yaml", dict(
+                id=name, name_proper="Hardware nut M6", md5_6="0c5aa0",
+                md5_6_alpha="hcps", bip_39_3_word_space="arrange steak cabin"))
+            client = create_app(dict(TESTING=True, PARTS_DIR=root / "parts",
+                                     PARTS_SOURCE_DIR=root / "parts_source", SECRET_KEY="test")).test_client()
+            for query in ("hcpsye", "arrange_steak_cabin_attitude", "arrange-steak-cabin-attitude"):
+                response = client.get("/short_names", query_string={"q": query})
+                self.assertIn(b"MD5 alpha hcpsye", response.data)
+                self.assertIn(b"arrange steak cabin attitude", response.data)
+                self.assertIn(b'href="/id/hcpsye"', response.data)
+            for code in ("hcpsye", "hcps", "arrange_steak_cabin_attitude", "arrange_steak_cabin"):
+                response = client.get("/id/" + code)
+                self.assertEqual(response.headers.get("Location"), "/parts/" + name)
+
     def test_short_names_route_filters_by_md5_6(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)
