@@ -27,6 +27,8 @@ def main(**kwargs):
     from helper._framework.discovery import ROOT
     from helper._framework.documentation import generate_documentation
     generate_documentation(ROOT)
+    from action_generate_readmes import generate
+    generate(ROOT)
 
 if __name__ == '__main__':
     kwargs = {}

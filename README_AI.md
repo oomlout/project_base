@@ -1,0 +1,25 @@
+# OOMP projects · AI guide
+
+[Overview](README.md) · [Part definitions](config/part_details/README.md) · [CAD options](CAD_BUILDING.md) · [Helper gallery](helper/README.md)
+
+This project is largely AI-generated and intended for reuse by AI assistants and their users. Check each design against its actual application and record what remains uncertain.
+
+## Start a project
+
+Give the root README a project-specific title, one sentence about its purpose and a representative example when available. Keep the AI disclosure near the title. Record setup requirements, design assumptions, provenance, build commands and validation limits here.
+
+## Work on a part
+
+1. Read [AGENTS.md](AGENTS.md) and the matching `config/part_details/<id>/working.yaml`. Taxonomy tokens determine the stable folder name. Keep values, units, uncertainty, evidence and helper choices in that record.
+2. Run `python working_oomp_populate.py` from the repository root. Compare the generated `parts_source/<id>/working.yaml` with the source and check any `oobb_details` overrides.
+3. Run `python action_make_all.py` with the required OOMP and CAD dependencies installed. Confirm that the selected geometry, drawings and exports exist in `parts/<id>/`. Record the checks actually performed.
+4. For a documentation-only refresh run `python action_generate_readmes.py`. It reads existing outputs. New part pages are written for populated definitions or normalized packages. A generated block is delimited by `<!-- oomp:readme:start -->` and `<!-- oomp:readme:end -->`. Keep manual notes outside the block.
+
+## Documentation contract
+
+| File | Reader and content |
+| --- | --- |
+| `README.md` | A person choosing a part. Show the purpose, main view, practical limits and links to finished resources. |
+| `README_AI.md` | An assistant resuming work. Link the source record, explain the build, record evidence and identify open checks. |
+
+Use a relative link to each canonical asset. If a part has `oomp_normalized/`, link to its presentation images and printable files directly. Check the manifest for provenance before using files under `original/`, `original_converted/` or `oomp/`. For other parts, use the available CAD outputs in the part directory. A render alone cannot establish a successful physical build.
