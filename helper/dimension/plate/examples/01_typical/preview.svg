@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200">
+    <g transform="translate(45.0 39.5)" stroke="#413b70" fill="#c4f1f9">
+    <rect width="210.0" height="105.0" rx="0"/>
+    <path d="M0 115.0v10m0 -5h210.0m0 -5v10 M220.0 0h10m-5 0v105.0m-5 0h10" fill="none"/>
+    <g fill="#2d3748" stroke="none" font-family="sans-serif" text-anchor="middle" font-size="13">
+    <text x="105.0" y="139.0">40 mm</text>
+    <text transform="translate(243.0 52.5) rotate(-90)">20 mm</text></g></g></svg>

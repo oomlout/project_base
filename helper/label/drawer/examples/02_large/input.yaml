@@ -1,0 +1,6 @@
+part_id: example_plate
+heading: PLATE
+package: 40 x 20 mm
+primary: 2 mm
+details: [Rectangular plate, Example]
+size: "3x2"

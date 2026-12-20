@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plate dimensions · Project Base</title><style>*{box-sizing:border-box}body{margin:0;background:linear-gradient(115deg,#ffd6e0,#ffecd2 18%,#fff9c4 33%,#c8f7dc 49%,#c4f1f9 64%,#c3e0ff 78%,#e5d4ff 92%,#ffc8dd) fixed;color:#2d3748;font:16px/1.55 Inter,"Segoe UI",sans-serif}
+main{max-width:1300px;margin:auto;padding:28px 4vw 80px}
+h1,h2,h3{font-family:Poppins,"Segoe UI",sans-serif;line-height:1.15;letter-spacing:-.035em;margin:.3em 0 .6em}h1{font-size:clamp(2.2rem,5vw,3.7rem)}h2{font-size:1.55rem}
+header,article,.bar,section{background:#ffffffdc;border:1px solid #fff;border-radius:24px;padding:24px;box-shadow:0 12px 36px #33457610;overflow-wrap:anywhere}
+header{padding:clamp(22px,3vw,38px);margin:16px 0}header p{max-width:60rem; font-size:1.12rem;margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,315px),1fr));gap:18px}
+.bar,nav,.links{display:flex;align-items:center;flex-wrap:wrap;gap:10px}.bar{margin:18px 0;padding:14px 20px}
+a{color:#4f409f;text-underline-offset:4px;font-weight:650}
+button,input,select{min-width:0;max-width:100%;border:1px solid #c8c9de;background:white;padding:10px 16px;color:inherit;font:inherit;border-radius:14px}input{flex:1 1 235px}button{cursor:pointer}button:hover,button.active{color:white;background:#5743b2}
+small,.pill{font-weight:700;font-size:.78rem;letter-spacing:.07em;text-transform:uppercase;color:#5743b2}.pill{float:right;padding:4px 10px;border-radius:20px;background:#ffecd2;color:#843f00}.Verified{background:#c8f7dc;color:#165d44}
+section{margin:16px 0}article{display:flex;flex-direction:column;gap:12px;min-width:0}article p,article h2{margin:0}article .links{margin-top:auto}img,.missing{width:100%;object-fit:contain;height:180px;background:white;border-radius:16px;padding:8px}.missing{display:grid;place-items:center}section img{height:320px}
+pre,code{font:14px/1.6 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}pre{padding:18px;border-radius:14px;background:#f4f4ff}summary{cursor:pointer;color:#493b93;font-weight:600}li{margin:5px 0}
+[hidden]{display:none!important}#count{margin-left:auto}nav{padding:0 4px}.brand{font-weight:800;letter-spacing:.06em;color:#5140a9;margin-right:auto}
+@media(max-width:600px){main{padding:14px}article,section{padding:16px}button{padding:8px 10px}}
+@media(prefers-contrast:more){article,header,section,.bar{background:white;border-color:#2d3748}}
+
+header h1{margin:.14em 0 .22em}article h2 a,.brand{text-decoration:none}a:hover{text-decoration:underline}
+.location{display:block;margin:.45rem 0;overflow-wrap:anywhere;font-size:.87rem}.location code{white-space:normal}
+</style>
+<main><nav><a class="brand" href="../../documentation.html">Project Base / Helpers</a>
+<a href="../../documentation.md">AI index</a> <a href="../../documentation.json">JSON</a>
+<a href="../../AGENTS.md">Agent guide</a></nav><header><span class="pill Verified">Verified</span><small>dimension</small><h1>Plate dimensions</h1><p>Draw the top view of a rectangular plate in millimetres.</p><p>Avoid when the outline includes cutouts or fillets.</p>
+<strong>Source files relative to the project root</strong><a class="location" href="working.py"><code>helper/dimension/plate/working.py</code></a><a class="location" href="sheet.py"><code>helper/dimension/plate/sheet.py</code></a><details><summary>Shared files relative to the project root</summary><a class="location" href="../../../helper/dimension/a4.py"><code>helper/dimension/a4.py</code></a><a class="location" href="../../../helper/dimension/oomlout-LOGO-unshaded-vector.svg"><code>helper/dimension/oomlout-LOGO-unshaded-vector.svg</code></a><a class="location" href="../../../oomp_labels.py"><code>oomp_labels.py</code></a><a class="location" href="../../../bip_39_wordlist.txt"><code>bip_39_wordlist.txt</code></a></details></header>
+<nav class="bar"><a href="working.py">Source</a><a href="test_working.py">Tests</a>
+<a href="helper.yaml">Definition</a><a href="reference.md">Markdown</a><button data-copy>Copy for AI</button><pre hidden># dimension/plate
+
+Draw the top view of a rectangular plate in millimetres.
+
+Avoid when the outline includes cutouts or fillets.
+
+## Source files relative to the project root
+
+- [`helper/dimension/plate/working.py`](working.py)
+- [`helper/dimension/plate/sheet.py`](sheet.py)
+
+## Run from the repository root
+
+```sh
+python action_helper.py example dimension/plate
+python action_helper.py test dimension/plate
+python action_helper.py docs dimension/plate
+```
+
+## Example input
+
+```yaml
+width: 40
+height: 20
+```
+
+## Expected result
+
+A standalone SVG by default, or a framed landscape A4 sheet.
+
+## Parameters
+
+- width (number, mm, required, min 0.1, max 1000) Width of the plate.
+- height (number, mm, required, min 0.1, max 1000) Height of the plate.
+- paper (string, default standalone, choices [&#x27;standalone&#x27;, &#x27;a4&#x27;]) Keep the standalone drawing and issue A4 separately for print.
+- part_id (string, default example_plate) Stable catalogue identifier used for the A4 title block.
+
+## Selection
+
+```json
+{&quot;fields&quot;: {&quot;shape&quot;: [&quot;plate&quot;]}}
+```
+
+## Verification
+
+Verified · [Tests](test_working.py) · [Source](working.py) · [Metadata](helper.yaml) · [Usage](usage.md)
+
+Keep the standalone SVG. For the A4 companion, draw the frame and title block around the views. Reserve space for dimensions, then scale geometry equally on both axes. Keep line weights, label sizes and extension gaps fixed on paper. Check the printed 50 mm bar at actual size. See helper/A4_GUIDE.md.
+
+## Local dependencies
+
+- [`helper/dimension/a4.py`](../../../helper/dimension/a4.py)
+- [`helper/dimension/oomlout-LOGO-unshaded-vector.svg`](../../../helper/dimension/oomlout-LOGO-unshaded-vector.svg)
+- [`oomp_labels.py`](../../../oomp_labels.py)
+- [`bip_39_wordlist.txt`](../../../bip_39_wordlist.txt)
+</pre></nav>
+<section><h2>Examples</h2><div class="grid"><a href="examples/01_typical/input.yaml"><img loading="lazy" alt="Plate dimensions" src="examples/01_typical/preview.svg">examples/01_typical/input.yaml</a><a href="examples/02_a4/input.yaml"><img loading="lazy" alt="Plate dimensions" src="examples/02_a4/preview.svg">examples/02_a4/input.yaml</a></div><p>A standalone SVG by default, or a framed landscape A4 sheet.</p>
+<pre>python action_helper.py example dimension/plate
+python action_helper.py test dimension/plate</pre></section>
+<section><h2>Parameters</h2><ul><li>width (number, mm, required, min 0.1, max 1000) Width of the plate.</li><li>height (number, mm, required, min 0.1, max 1000) Height of the plate.</li><li>paper (string, default standalone, choices [&#x27;standalone&#x27;, &#x27;a4&#x27;]) Keep the standalone drawing and issue A4 separately for print.</li><li>part_id (string, default example_plate) Stable catalogue identifier used for the A4 title block.</li></ul><h2>Verification</h2><p>Keep the standalone SVG. For the A4 companion, draw the frame and title block around the views. Reserve space for dimensions, then scale geometry equally on both axes. Keep line weights, label sizes and extension gaps fixed on paper. Check the printed 50 mm bar at actual size. See helper/A4_GUIDE.md.</p></section>
+<section id="usage"><h2>Used by</h2><details><summary>1 matches</summary><ul><li>example_plate</li></ul></details></section></main><script>const cards = Array.from(document.querySelectorAll('article'));
+const buttons = document.querySelectorAll('[data-mode]');
+let mode = "Helpers";
+function filter(){
+  const terms = document.querySelector('#find').value.toLowerCase().trim().split(/\s+/);
+  const category = document.querySelector('#category').value;
+  let count = 0;
+  for(const card of cards){
+    card.hidden = (category && card.dataset.category !== category) ||
+                  !terms.every(w => card.dataset.text.includes(w));
+    if(!card.hidden) count++;
+    for(const pane of card.querySelectorAll('[data-pane]')){
+      pane.hidden = !pane.dataset.pane.split(' ').includes(mode);
+    }
+  }
+  document.querySelector('#count').textContent = count + " of " + cards.length;
+}
+if(document.querySelector('#find')){
+  for(const button of buttons) button.onclick = () => {
+    mode = button.dataset.mode;
+    for(const other of buttons){
+      other.classList.toggle('active', other === button);
+      other.setAttribute('aria-pressed', String(other === button));
+    }
+    filter();
+  };
+  document.querySelector('#find').oninput = filter;
+  document.querySelector('#category').onchange = filter;
+  filter();
+}
+for(const button of document.querySelectorAll('[data-copy]')){
+  button.onclick = async () => {
+    const source = button.nextElementSibling;
+    try {
+      await navigator.clipboard.writeText(source.textContent);
+      button.textContent = 'Copied';
+    } catch {
+      source.hidden = false;
+      const range = document.createRange();
+      range.selectNodeContents(source);
+      window.getSelection().removeAllRanges();
+      window.getSelection().addRange(range);
+      button.textContent = 'Selected · press Ctrl+C';
+    }
+  };
+}
+</script></html>

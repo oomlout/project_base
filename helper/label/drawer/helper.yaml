@@ -1,0 +1,36 @@
+title: Drawer labels
+use: Print a drawer label at 38.1 × 25.4 mm or 76.2 × 50.8 mm with BIP39 and MD5-6.
+avoid: more than three detail lines or a primary value that cannot be read at actual size.
+result: A standalone SVG sized in millimetres.
+match:
+  fields:
+    label_style: [drawer]
+inputs:
+  part_id:
+    type: string
+    description: Stable part ID used on the drawing.
+  heading:
+    type: string
+    description: Upper left category.
+  package:
+    type: string
+    description: Upper right size or variant.
+  primary:
+    type: string
+    description: Most prominent value.
+  details:
+    type: array
+    description: Up to three short strings.
+  size:
+    type: string
+    choices: ["1_5x1", "3x2"]
+    default: "1_5x1"
+    description: Physical format in inches.
+  word_count:
+    type: integer
+    choices: [3, 4]
+    default: 4
+    description: Use four words in Project Base and three for the electronics examples.
+dependencies:
+- oomp_labels.py
+- bip_39_wordlist.txt

@@ -1,0 +1,405 @@
+[
+  {
+    "avoid": "using the demonstration dimensions or identifiers for other components.",
+    "dependencies": [
+      "helper/dimension/a4.py",
+      "helper/dimension/oomlout-LOGO-unshaded-vector.svg",
+      "helper/label/drawer/working.py",
+      "helper/label/drawer/helper.yaml",
+      "oomp_labels.py",
+      "bip_39_wordlist.txt"
+    ],
+    "examples": [
+      {
+        "input": "examples/01_socket/input.yaml",
+        "preview": "examples/01_socket/preview.svg"
+      },
+      {
+        "input": "examples/02_resistor/input.yaml",
+        "preview": "examples/02_resistor/preview.svg"
+      },
+      {
+        "input": "examples/03_labels/input.yaml",
+        "preview": "examples/03_labels/preview.svg"
+      }
+    ],
+    "inputs": {
+      "sample": {
+        "choices": [
+          "socket",
+          "resistor",
+          "labels"
+        ],
+        "description": "Choose the 5 to 1 socket, 100 to 1 resistor or actual-size labels.",
+        "type": "string"
+      }
+    },
+    "key": "dimension/a4_examples",
+    "match": {},
+    "result": "One landscape A4 SVG with boxed views and a scaled drawing or label comparison.",
+    "sources": [
+      "helper/dimension/a4_examples/working.py",
+      "helper/dimension/a4_examples/build.py",
+      "helper/dimension/a4_examples/jack.py",
+      "helper/dimension/a4_examples/labels.py",
+      "helper/dimension/a4_examples/projection.py",
+      "helper/dimension/a4_examples/resistor.py"
+    ],
+    "status": "Verified",
+    "tags": [
+      "engineering",
+      "drawing",
+      "labels",
+      "OOBB",
+      "BIP39",
+      "MD5"
+    ],
+    "title": "A4 mechanical drawing examples",
+    "use": "Study a panel-mounted socket, a miniature chip and their actual-size labels.",
+    "used_by": []
+  },
+  {
+    "avoid": "slots, irregular edges, mixed hole diameters or layouts needing more than two rows or columns.",
+    "dependencies": [
+      "helper/dimension/a4_examples/build.py",
+      "helper/dimension/a4.py",
+      "helper/dimension/oomlout-LOGO-unshaded-vector.svg",
+      "oomp_labels.py",
+      "bip_39_wordlist.txt"
+    ],
+    "examples": [
+      {
+        "input": "examples/01_typical/input.yaml",
+        "preview": "examples/01_typical/preview.svg"
+      },
+      {
+        "input": "examples/02_four_hole_a4/input.yaml",
+        "preview": "examples/02_four_hole_a4/preview.svg"
+      },
+      {
+        "input": "examples/03_offset/input.yaml",
+        "preview": "examples/03_offset/preview.svg"
+      },
+      {
+        "input": "examples/04_offset_a4/input.yaml",
+        "preview": "examples/04_offset_a4/preview.svg"
+      }
+    ],
+    "inputs": {
+      "corner_radius": {
+        "description": "Radius at all four corners.",
+        "max": 8,
+        "min": 0,
+        "type": "number",
+        "unit": "mm"
+      },
+      "height": {
+        "description": "Overall Y dimension.",
+        "max": 32,
+        "min": 8,
+        "type": "number",
+        "unit": "mm"
+      },
+      "hole_diameter": {
+        "description": "Finished diameter of each mounting hole.",
+        "max": 8,
+        "min": 0.5,
+        "type": "number",
+        "unit": "mm"
+      },
+      "holes": {
+        "description": "Ordered pairs [X, Y] in mm from the upper left of the board, with KiCad axes (+X right, +Y down). Input order sets H1 through H4.",
+        "type": "array"
+      },
+      "paper": {
+        "choices": [
+          "standalone",
+          "a4"
+        ],
+        "default": "standalone",
+        "description": "Choose the standalone detail or the full drawing sheet.",
+        "type": "string"
+      },
+      "part_id": {
+        "description": "Stable board identity for the MD5 prefix and BIP39 words.",
+        "type": "string"
+      },
+      "thickness": {
+        "description": "Bare PCB thickness.",
+        "max": 3.2,
+        "min": 0.2,
+        "type": "number",
+        "unit": "mm"
+      },
+      "width": {
+        "description": "Overall X dimension.",
+        "max": 64,
+        "min": 10,
+        "type": "number",
+        "unit": "mm"
+      }
+    },
+    "key": "dimension/breakout_board",
+    "match": {
+      "fields": {
+        "shape": [
+          "breakout_board"
+        ]
+      }
+    },
+    "result": "A focused dimensioned SVG by default or a companion A4 drawing with a hole table and a 1 to 1 outline.",
+    "sources": [
+      "helper/dimension/breakout_board/working.py",
+      "helper/dimension/breakout_board/build.py",
+      "helper/dimension/breakout_board/projection.py",
+      "helper/dimension/breakout_board/views.py"
+    ],
+    "status": "Verified",
+    "tags": [
+      "PCB",
+      "mounting",
+      "holes",
+      "A4",
+      "outline"
+    ],
+    "title": "Breakout board mounting drawing",
+    "use": "Show a rounded rectangular PCB outline with four corner holes or two diagonally opposite holes.",
+    "used_by": [
+      "example_breakout_30x20",
+      "example_breakout_offset_38_10x25_40"
+    ]
+  },
+  {
+    "avoid": "the outline includes cutouts or fillets.",
+    "dependencies": [
+      "helper/dimension/a4.py",
+      "helper/dimension/oomlout-LOGO-unshaded-vector.svg",
+      "oomp_labels.py",
+      "bip_39_wordlist.txt"
+    ],
+    "examples": [
+      {
+        "input": "examples/01_typical/input.yaml",
+        "preview": "examples/01_typical/preview.svg"
+      },
+      {
+        "input": "examples/02_a4/input.yaml",
+        "preview": "examples/02_a4/preview.svg"
+      }
+    ],
+    "inputs": {
+      "height": {
+        "description": "Height of the plate.",
+        "max": 1000,
+        "min": 0.1,
+        "type": "number",
+        "unit": "mm"
+      },
+      "paper": {
+        "choices": [
+          "standalone",
+          "a4"
+        ],
+        "default": "standalone",
+        "description": "Keep the standalone drawing and issue A4 separately for print.",
+        "type": "string"
+      },
+      "part_id": {
+        "default": "example_plate",
+        "description": "Stable catalogue identifier used for the A4 title block.",
+        "type": "string"
+      },
+      "width": {
+        "description": "Width of the plate.",
+        "max": 1000,
+        "min": 0.1,
+        "type": "number",
+        "unit": "mm"
+      }
+    },
+    "key": "dimension/plate",
+    "match": {
+      "fields": {
+        "shape": [
+          "plate"
+        ]
+      }
+    },
+    "result": "A standalone SVG by default, or a framed landscape A4 sheet.",
+    "sources": [
+      "helper/dimension/plate/working.py",
+      "helper/dimension/plate/sheet.py"
+    ],
+    "status": "Verified",
+    "title": "Plate dimensions",
+    "use": "Draw the top view of a rectangular plate in millimetres.",
+    "used_by": [
+      "example_plate"
+    ]
+  },
+  {
+    "avoid": "more than three detail lines or a primary value that cannot be read at actual size.",
+    "dependencies": [
+      "oomp_labels.py",
+      "bip_39_wordlist.txt"
+    ],
+    "examples": [
+      {
+        "input": "examples/01_small/input.yaml",
+        "preview": "examples/01_small/preview.svg"
+      },
+      {
+        "input": "examples/02_large/input.yaml",
+        "preview": "examples/02_large/preview.svg"
+      }
+    ],
+    "inputs": {
+      "details": {
+        "description": "Up to three short strings.",
+        "type": "array"
+      },
+      "heading": {
+        "description": "Upper left category.",
+        "type": "string"
+      },
+      "package": {
+        "description": "Upper right size or variant.",
+        "type": "string"
+      },
+      "part_id": {
+        "description": "Stable part ID used on the drawing.",
+        "type": "string"
+      },
+      "primary": {
+        "description": "Most prominent value.",
+        "type": "string"
+      },
+      "size": {
+        "choices": [
+          "1_5x1",
+          "3x2"
+        ],
+        "default": "1_5x1",
+        "description": "Physical format in inches.",
+        "type": "string"
+      },
+      "word_count": {
+        "choices": [
+          3,
+          4
+        ],
+        "default": 4,
+        "description": "Use four words in Project Base and three for the electronics examples.",
+        "type": "integer"
+      }
+    },
+    "key": "label/drawer",
+    "match": {
+      "fields": {
+        "label_style": [
+          "drawer"
+        ]
+      }
+    },
+    "result": "A standalone SVG sized in millimetres.",
+    "sources": [
+      "helper/label/drawer/working.py"
+    ],
+    "status": "Verified",
+    "title": "Drawer labels",
+    "use": "Print a drawer label at 38.1 × 25.4 mm or 76.2 × 50.8 mm with BIP39 and MD5-6.",
+    "used_by": [
+      "example_breakout_30x20",
+      "example_breakout_offset_38_10x25_40"
+    ]
+  },
+  {
+    "avoid": "the text spans multiple lines.",
+    "dependencies": [
+      "oomp_labels.py",
+      "bip_39_wordlist.txt"
+    ],
+    "examples": [
+      {
+        "input": "examples/01_typical/input.yaml",
+        "preview": "examples/01_typical/preview.svg"
+      }
+    ],
+    "inputs": {
+      "part_id": {
+        "description": "Stable identity for the printed codes. Defaults to the title for a free-text label.",
+        "required": false,
+        "type": "string"
+      },
+      "text": {
+        "description": "Short identifier without line breaks.",
+        "type": "string"
+      }
+    },
+    "key": "label/generic",
+    "match": {
+      "default": true
+    },
+    "result": "A standalone SVG with an escaped title, BIP39 words and a six-character MD5 prefix.",
+    "sources": [
+      "helper/label/generic/working.py"
+    ],
+    "status": "Verified",
+    "title": "Simple label",
+    "use": "Create a one-line identification label.",
+    "used_by": [
+      "example_plate"
+    ]
+  },
+  {
+    "avoid": "a manufactured solid or native CAD export is required.",
+    "dependencies": [],
+    "examples": [
+      {
+        "input": "examples/01_typical/input.yaml",
+        "preview": "examples/01_typical/preview.svg"
+      }
+    ],
+    "inputs": {
+      "height": {
+        "description": "Height of the plate.",
+        "max": 1000,
+        "min": 0.1,
+        "type": "number",
+        "unit": "mm"
+      },
+      "thickness": {
+        "description": "Thickness of the plate.",
+        "max": 1000,
+        "min": 0.1,
+        "type": "number",
+        "unit": "mm"
+      },
+      "width": {
+        "description": "Width of the plate.",
+        "max": 1000,
+        "min": 0.1,
+        "type": "number",
+        "unit": "mm"
+      }
+    },
+    "key": "three_d/plate",
+    "match": {
+      "fields": {
+        "shape": [
+          "plate"
+        ]
+      }
+    },
+    "result": "Vertices in mm and zero-based quadrilateral face indices.",
+    "sources": [
+      "helper/three_d/plate/working.py"
+    ],
+    "status": "Verified",
+    "title": "Solid plate",
+    "use": "Build eight vertices and six outward faces for a rectangular plate.",
+    "used_by": [
+      "example_plate"
+    ]
+  }
+]

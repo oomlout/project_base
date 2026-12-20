@@ -1,0 +1,1 @@
+"""Physical drawer labels."""

@@ -1,0 +1,18 @@
+title: A4 mechanical drawing examples
+use: Study a panel-mounted socket, a miniature chip and their actual-size labels.
+avoid: using the demonstration dimensions or identifiers for other components.
+result: One landscape A4 SVG with boxed views and a scaled drawing or label comparison.
+inputs:
+  sample:
+    type: string
+    description: Choose the 5 to 1 socket, 100 to 1 resistor or actual-size labels.
+    choices: [socket, resistor, labels]
+match: {}
+tags: [engineering, drawing, labels, OOBB, BIP39, MD5]
+dependencies:
+- helper/dimension/a4.py
+- helper/dimension/oomlout-LOGO-unshaded-vector.svg
+- helper/label/drawer/working.py
+- helper/label/drawer/helper.yaml
+- oomp_labels.py
+- bip_39_wordlist.txt

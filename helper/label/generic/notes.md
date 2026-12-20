@@ -1,0 +1,1 @@
+Pass the same stable part_id to the label and the A4 drawing. Print the first six hexadecimal MD5 characters, including leading zeroes, beside the project's BIP39 phrase. Use short printable titles. Long strings shrink to fit the preview.

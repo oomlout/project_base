@@ -1,0 +1,8 @@
+part_id: example_breakout_offset_38_10x25_40
+width: 38.10
+height: 25.40
+thickness: 1.2
+corner_radius: 2.54
+hole_diameter: 2.7
+holes: [[3.81, 20.32], [33.02, 3.81]]
+paper: a4

@@ -1,0 +1,7 @@
+part_id: example_breakout_30x20
+width: 30
+height: 20
+thickness: 1.6
+corner_radius: 3
+hole_diameter: 3.2
+holes: [[3, 17], [27, 17], [27, 3], [3, 3]]

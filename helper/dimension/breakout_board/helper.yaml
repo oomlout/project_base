@@ -1,0 +1,56 @@
+title: Breakout board mounting drawing
+use: Show a rounded rectangular PCB outline with four corner holes or two diagonally opposite holes.
+avoid: slots, irregular edges, mixed hole diameters or layouts needing more than two rows or columns.
+result: A focused dimensioned SVG by default or a companion A4 drawing with a hole table and a 1 to 1 outline.
+inputs:
+  part_id:
+    type: string
+    description: Stable board identity for the MD5 prefix and BIP39 words.
+  width:
+    type: number
+    description: Overall X dimension.
+    unit: mm
+    min: 10
+    max: 64
+  height:
+    type: number
+    description: Overall Y dimension.
+    unit: mm
+    min: 8
+    max: 32
+  thickness:
+    type: number
+    description: Bare PCB thickness.
+    unit: mm
+    min: 0.2
+    max: 3.2
+  corner_radius:
+    type: number
+    description: Radius at all four corners.
+    unit: mm
+    min: 0
+    max: 8
+  hole_diameter:
+    type: number
+    description: Finished diameter of each mounting hole.
+    unit: mm
+    min: 0.5
+    max: 8
+  holes:
+    type: array
+    description: Ordered pairs [X, Y] in mm from the upper left of the board, with KiCad axes (+X right, +Y down). Input order sets H1 through H4.
+  paper:
+    type: string
+    description: Choose the standalone detail or the full drawing sheet.
+    choices: [standalone, a4]
+    default: standalone
+match:
+  fields:
+    shape: [breakout_board]
+tags: [PCB, mounting, holes, A4, outline]
+dependencies:
+- helper/dimension/a4_examples/build.py
+- helper/dimension/a4.py
+- helper/dimension/oomlout-LOGO-unshaded-vector.svg
+- oomp_labels.py
+- bip_39_wordlist.txt

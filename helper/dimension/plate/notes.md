@@ -1,0 +1,1 @@
+Keep the standalone SVG. For the A4 companion, draw the frame and title block around the views. Reserve space for dimensions, then scale geometry equally on both axes. Keep line weights, label sizes and extension gaps fixed on paper. Check the printed 50 mm bar at actual size. See helper/A4_GUIDE.md.

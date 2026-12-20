@@ -1,0 +1,17 @@
+title: Simple label
+use: Create a one-line identification label.
+avoid: the text spans multiple lines.
+result: A standalone SVG with an escaped title, BIP39 words and a six-character MD5 prefix.
+inputs:
+  text:
+    type: string
+    description: Short identifier without line breaks.
+  part_id:
+    type: string
+    description: Stable identity for the printed codes. Defaults to the title for a free-text label.
+    required: false
+match:
+  default: true
+dependencies:
+- oomp_labels.py
+- bip_39_wordlist.txt

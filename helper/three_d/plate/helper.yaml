@@ -1,0 +1,28 @@
+title: Solid plate
+use: Build eight vertices and six outward faces for a rectangular plate.
+avoid: a manufactured solid or native CAD export is required.
+result: Vertices in mm and zero-based quadrilateral face indices.
+inputs:
+  width:
+    type: number
+    description: Width of the plate.
+    unit: mm
+    min: 0.1
+    max: 1000
+  height:
+    type: number
+    description: Height of the plate.
+    unit: mm
+    min: 0.1
+    max: 1000
+  thickness:
+    type: number
+    description: Thickness of the plate.
+    unit: mm
+    min: 0.1
+    max: 1000
+match:
+  fields:
+    shape:
+    - plate
+dependencies: []

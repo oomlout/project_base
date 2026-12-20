@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="297mm" height="210mm" viewBox="0 0 297 210"><rect width="297" height="210" fill="white"/><text x="12" y="16" text-anchor="start" fill="#000" font-family="Consolas, Courier New, monospace" font-size="3.45" font-weight="700" transform="rotate(0 12 16)">OOMP ELECTRONICS</text>
+<text x="12" y="29" text-anchor="start" fill="#000" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="7.5" font-weight="600" transform="rotate(0 12 29)">Drawer labels</text>
+<path transform="translate(269 11) scale(0.9)" fill="#000" fill-rule="evenodd" d="M12.5 2.49845c1.38,0 2.5,1.11998 2.5,2.49998 0,1.38 -1.12,2.5 -2.5,2.5 -1.38,0 -2.5,-1.12 -2.5,-2.5 0,-1.38 1.12,-2.49998 2.5,-2.49998zm-7.5 0c1.38,0 2.5,1.11998 2.5,2.49998 0,1.38 -1.12,2.5 -2.5,2.5 -1.38,0 -2.5,-1.12 -2.5,-2.5 0,-1.38 1.12,-2.49998 2.5,-2.49998zm-2.5 -2.49845c-1.38,0 -2.5,1.12 -2.5,2.5l0 5c0,1.38 1.12,2.5 2.5,2.5l12.5 0c1.38,0 2.5,-1.12 2.5,-2.5l0 -5c0,-1.38 -1.12,-2.5 -2.5,-2.5l-12.5 0z"/>
+<text x="285" y="29" text-anchor="end" fill="#000" font-family="Consolas, Courier New, monospace" font-size="4" font-weight="400" transform="rotate(0 285 29)">A4  ·  1:1  ·  mm</text>
+<path class="frame" d="M6 36L291 36" fill="none" stroke="#000" stroke-width="0.388056"/>
+<path class="frame" d="M6 55L291 55" fill="none" stroke="#000" stroke-width="0.388056"/>
+<path class="frame" d="M6 122L291 122" fill="none" stroke="#000" stroke-width="0.388056"/>
+<path class="frame" d="M6 189L291 189" fill="none" stroke="#000" stroke-width="0.388056"/>
+<path class="frame" d="M98 36L98 189" fill="none" stroke="#000" stroke-width="0.388056"/>
+<path class="frame" d="M207 36L207 189" fill="none" stroke="#000" stroke-width="0.388056"/>
+<text x="12" y="47.5" text-anchor="start" fill="#000" font-family="Consolas, Courier New, monospace" font-size="3.45" font-weight="700" transform="rotate(0 12 47.5)">PART</text>
+<text x="114.4" y="47.5" text-anchor="start" fill="#000" font-family="Consolas, Courier New, monospace" font-size="3.45" font-weight="700" transform="rotate(0 114.4 47.5)">76.2 × 50.8 MM</text>
+<text x="230" y="47.5" text-anchor="start" fill="#000" font-family="Consolas, Courier New, monospace" font-size="3.45" font-weight="700" transform="rotate(0 230 47.5)">38.1 × 25.4 MM</text>
+<text x="12" y="82.5" text-anchor="start" fill="#000" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="4.6" font-weight="600" transform="rotate(0 12 82.5)">Panel mount DC socket</text>
+<text x="12" y="90.5" text-anchor="start" fill="#000" font-family="Consolas, Courier New, monospace" font-size="3.85" font-weight="400" transform="rotate(0 12 90.5)">awkward rain feel</text>
+<text x="12" y="98.5" text-anchor="start" fill="#000" font-family="Consolas, Courier New, monospace" font-size="4.4" font-weight="700" transform="rotate(0 12 98.5)">10D621</text>
+<g transform="translate(114.4 63.1)"><g transform="scale(2)" font-family="Arial Narrow, sans-serif" font-weight="700" fill="#000000">
+<rect width="38.1" height="25.4" fill="#ffffff"/>
+<rect x="0.8" y="0.8" width="36.5" height="4.3" rx="0.5"/>
+<text id="label-0-3x2-component-type" x="1.8" y="3.95" font-size="2.55" fill="#ffffff">CONNECTOR</text>
+<text id="label-0-3x2-package" x="36.3" text-anchor="end" y="3.9" font-size="2.1" fill="#ffffff">DC POWER JACK</text>
+<text id="label-0-3x2-primary-1" x="1.8" y="11.5" font-size="6.2">2 pin</text>
+<text id="label-0-3x2-detail-1" x="1.8" y="15.4" font-size="2.3">2.1 mm x 5.5 mm | panel mount</text><text id="label-0-3x2-detail-2" x="1.8" y="18.1" font-size="2.15">DC-022B</text>
+<path d="M1.8 21.8H36.3" stroke="#000000" stroke-width="0.22"/>
+<text id="label-0-3x2-bip39" x="1.8" y="24.2" font-size="2.85">awkward rain feel</text>
+<text id="label-0-3x2-md5-6" x="36.3" text-anchor="end" y="24.2" font-size="2.85">10D621</text>
+</g></g>
+<rect x="114.4" y="63.1" width="76.2" height="50.8" rx="0" stroke="#000" stroke-width="0.18" fill="none"/>
+<g transform="translate(230 75.8)"><g transform="scale(1)" font-family="Arial Narrow, sans-serif" font-weight="700" fill="#000000">
+<rect width="38.1" height="25.4" fill="#ffffff"/>
+<rect x="0.8" y="0.8" width="36.5" height="4.3" rx="0.5"/>
+<text id="label-0-1_5x1-component-type" x="1.8" y="3.95" font-size="2.55" fill="#ffffff">CONNECTOR</text>
+<text id="label-0-1_5x1-package" x="36.3" text-anchor="end" y="3.9" font-size="2.1" fill="#ffffff">DC POWER JACK</text>
+<text id="label-0-1_5x1-primary-1" x="1.8" y="11.5" font-size="6.2">2 pin</text>
+<text id="label-0-1_5x1-detail-1" x="1.8" y="15.4" font-size="2.3">2.1 mm x 5.5 mm | panel mount</text><text id="label-0-1_5x1-detail-2" x="1.8" y="18.1" font-size="2.15">DC-022B</text>
+<path d="M1.8 21.8H36.3" stroke="#000000" stroke-width="0.22"/>
+<text id="label-0-1_5x1-bip39" x="1.8" y="24.2" font-size="2.85">awkward rain feel</text>
+<text id="label-0-1_5x1-md5-6" x="36.3" text-anchor="end" y="24.2" font-size="2.85">10D621</text>
+</g></g>
+<rect x="230" y="75.8" width="38.1" height="25.4" rx="0" stroke="#000" stroke-width="0.18" fill="none"/>
+<text x="12" y="149.5" text-anchor="start" fill="#000" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="4.6" font-weight="600" transform="rotate(0 12 149.5)">0603 chip resistor</text>
+<text x="12" y="157.5" text-anchor="start" fill="#000" font-family="Consolas, Courier New, monospace" font-size="3.85" font-weight="400" transform="rotate(0 12 157.5)">accuse later wise</text>
+<text x="12" y="165.5" text-anchor="start" fill="#000" font-family="Consolas, Courier New, monospace" font-size="4.4" font-weight="700" transform="rotate(0 12 165.5)">01AFAB</text>
+<g transform="translate(114.4 130.1)"><g transform="scale(2)" font-family="Arial Narrow, sans-serif" font-weight="700" fill="#000000">
+<rect width="38.1" height="25.4" fill="#ffffff"/>
+<rect x="0.8" y="0.8" width="36.5" height="4.3" rx="0.5"/>
+<text id="label-1-3x2-component-type" x="1.8" y="3.95" font-size="2.55" fill="#ffffff">RESISTOR</text>
+<text id="label-1-3x2-package" x="36.3" text-anchor="end" y="3.9" font-size="2.1" fill="#ffffff">0603</text>
+<text id="label-1-3x2-primary-1" x="1.8" y="11.5" font-size="6.2">1 kOhm</text>
+<text id="label-1-3x2-detail-1" x="1.8" y="15.4" font-size="2.3">0603WAF1001T5E</text><text id="label-1-3x2-detail-2" x="1.8" y="18.1" font-size="2.15">LCSC C21190</text>
+<path d="M1.8 21.8H36.3" stroke="#000000" stroke-width="0.22"/>
+<text id="label-1-3x2-bip39" x="1.8" y="24.2" font-size="2.85">accuse later wise</text>
+<text id="label-1-3x2-md5-6" x="36.3" text-anchor="end" y="24.2" font-size="2.85">01AFAB</text>
+</g></g>
+<rect x="114.4" y="130.1" width="76.2" height="50.8" rx="0" stroke="#000" stroke-width="0.18" fill="none"/>
+<g transform="translate(230 142.8)"><g transform="scale(1)" font-family="Arial Narrow, sans-serif" font-weight="700" fill="#000000">
+<rect width="38.1" height="25.4" fill="#ffffff"/>
+<rect x="0.8" y="0.8" width="36.5" height="4.3" rx="0.5"/>
+<text id="label-1-1_5x1-component-type" x="1.8" y="3.95" font-size="2.55" fill="#ffffff">RESISTOR</text>
+<text id="label-1-1_5x1-package" x="36.3" text-anchor="end" y="3.9" font-size="2.1" fill="#ffffff">0603</text>
+<text id="label-1-1_5x1-primary-1" x="1.8" y="11.5" font-size="6.2">1 kOhm</text>
+<text id="label-1-1_5x1-detail-1" x="1.8" y="15.4" font-size="2.3">0603WAF1001T5E</text><text id="label-1-1_5x1-detail-2" x="1.8" y="18.1" font-size="2.15">LCSC C21190</text>
+<path d="M1.8 21.8H36.3" stroke="#000000" stroke-width="0.22"/>
+<text id="label-1-1_5x1-bip39" x="1.8" y="24.2" font-size="2.85">accuse later wise</text>
+<text id="label-1-1_5x1-md5-6" x="36.3" text-anchor="end" y="24.2" font-size="2.85">01AFAB</text>
+</g></g>
+<rect x="230" y="142.8" width="38.1" height="25.4" rx="0" stroke="#000" stroke-width="0.18" fill="none"/>
+<text x="12" y="198" text-anchor="start" fill="#000" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="3.6" font-weight="400" transform="rotate(0 12 198)">Print at actual size. The fine outlines mark the label edges.</text>
+<text x="285" y="198" text-anchor="end" fill="#000" font-family="Consolas, Courier New, monospace" font-size="3.6" font-weight="400" transform="rotate(0 285 198)">1 OF 1</text><rect x="6" y="6" width="285" height="198" rx="3" stroke="black" stroke-width="1.058" fill="none"/></svg>

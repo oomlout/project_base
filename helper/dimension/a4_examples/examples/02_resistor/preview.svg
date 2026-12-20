@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="297mm" height="210mm" viewBox="0 0 297 210">
+<title>Thick film chip resistor - 01AFAB - accuse later wise</title>
+<rect width="297" height="210" fill="white"/>
+<path class="frame" d="M211 6L211 170" fill="none" stroke="#000" stroke-width="0.388056"/>
+<path class="frame" d="M211 90L291 90" fill="none" stroke="#000" stroke-width="0.388056"/>
+<text x="216" y="14" text-anchor="start" fill="#000" font-family="Consolas, Courier New, monospace" font-size="3.45" font-weight="700" transform="rotate(0 216 14)">PACKAGE</text>
+<text x="286" y="14" text-anchor="end" fill="#000" font-family="Consolas, Courier New, monospace" font-size="3.3" font-weight="400" transform="rotate(0 286 14)">NTS</text>
+<path class="detail" d="M284.00 45.15L284.00 57.07M282.62 43.22L276.17 41.19M284.00 45.15L283.89 44.54L283.60 43.97L283.15 43.50L282.62 43.22M284.00 57.07L283.88 57.64L283.55 58.03M283.55 58.03L283.12 58.18L282.62 58.13M282.62 58.13L276.17 56.10M274.79 54.17L274.90 54.77L275.20 55.35L275.64 55.82L276.17 56.10M274.79 42.25L274.91 41.68L275.24 41.29M275.24 41.29L275.67 41.14L276.17 41.19M266.66 69.27L266.23 69.43L265.73 69.37M265.73 69.37L259.29 67.34M258.33 66.62L258.77 67.07L259.29 67.34M274.79 42.25L244.09 32.58M242.71 30.66L236.27 28.63M244.09 32.58L243.99 31.98L243.69 31.40L243.24 30.94L242.71 30.66M244.09 44.51L243.97 45.07L243.64 45.47M243.64 45.47L243.21 45.62L242.71 45.56M242.71 45.56L236.27 43.53M234.88 41.61L234.99 42.21L235.29 42.79L235.74 43.25L236.27 43.53M234.88 29.69L234.88 41.61M234.88 29.69L235.00 29.12L235.34 28.73M235.34 28.73L235.77 28.57L236.27 28.63M274.79 54.17L274.79 55.66M274.79 55.66L244.09 46.00M244.09 44.51L244.09 46.00M274.79 55.66L257.91 66.91M226.76 56.71L226.33 56.86L225.83 56.81M225.83 56.81L219.38 54.78M218.00 52.85L218.11 53.46L218.40 54.03L218.85 54.50L219.38 54.78M218.00 40.93L218.00 52.85M218.00 40.93L218.12 40.36L218.45 39.97M257.91 66.91L227.21 57.24M227.21 56.41L227.21 57.24M244.09 46.00L227.21 57.24M282.62 58.13L265.73 69.37M276.17 56.10L259.29 67.34M234.88 29.69L218.00 40.93M234.88 41.61L218.00 52.85M236.27 43.53L219.38 54.78M242.71 45.56L225.83 56.81M283.55 58.03L266.66 69.27M275.24 41.29L274.12 42.04M235.34 28.73L218.45 39.97M243.64 45.47L226.76 56.71" fill="none" stroke="#000" stroke-width="0.32"/>
+<text x="11" y="14" text-anchor="start" fill="#000" font-family="Consolas, Courier New, monospace" font-size="3.45" font-weight="700" transform="rotate(0 11 14)">TOP</text>
+<rect x="26" y="21" width="160" height="80" rx="2" stroke="#000" stroke-width="0.6" fill="none"/>
+<path class="detail" d="M56 21L56 101" fill="none" stroke="#000" stroke-width="0.35"/>
+<path class="detail" d="M156 21L156 101" fill="none" stroke="#000" stroke-width="0.35"/>
+<path class="extension" d="M26 19.2L26 12.9" fill="none" stroke="#000" stroke-width="0.23"/>
+<path class="extension" d="M186 19.2L186 12.9" fill="none" stroke="#000" stroke-width="0.23"/>
+<path class="dimension" d="M26 14.5L186 14.5" fill="none" stroke="#000" stroke-width="0.23"/>
+<path class="arrow" d="M26 14.5l2.65 0.424l-0 -0.848Z" fill="#000" stroke="#000" stroke-width="0.08"/>
+<path class="arrow" d="M186 14.5l-2.65 -0.424l-0 0.848Z" fill="#000" stroke="#000" stroke-width="0.08"/>
+<text x="106" y="12.95" text-anchor="middle" fill="#000" font-family="Consolas, Courier New, monospace" font-size="3.85" font-weight="400" transform="rotate(0 106 12.95)">1.60 ±0.10</text>
+<path class="extension" d="M187.8 21L200.6 21" fill="none" stroke="#000" stroke-width="0.23"/>
+<path class="extension" d="M187.8 101L200.6 101" fill="none" stroke="#000" stroke-width="0.23"/>
+<path class="dimension" d="M199 21L199 101" fill="none" stroke="#000" stroke-width="0.23"/>
+<path class="arrow" d="M199 21l-0.424 2.65l0.848 0Z" fill="#000" stroke="#000" stroke-width="0.08"/>
+<path class="arrow" d="M199 101l0.424 -2.65l-0.848 0Z" fill="#000" stroke="#000" stroke-width="0.08"/>
+<text x="197.45" y="61" text-anchor="middle" fill="#000" font-family="Consolas, Courier New, monospace" font-size="3.85" font-weight="400" transform="rotate(-90 197.45 61)">0.80 ±0.10</text>
+<text x="106" y="72" text-anchor="middle" fill="#000" font-family="Consolas, Courier New, monospace" font-size="34" font-weight="700" transform="rotate(0 106 72)">01B</text>
+<path class="extension" d="M26 102.8L26 112.6" fill="none" stroke="#000" stroke-width="0.23"/>
+<path class="extension" d="M56 102.8L56 112.6" fill="none" stroke="#000" stroke-width="0.23"/>
+<path class="dimension" d="M26 111L56 111" fill="none" stroke="#000" stroke-width="0.23"/>
+<path class="arrow" d="M26 111l2.65 0.424l-0 -0.848Z" fill="#000" stroke="#000" stroke-width="0.08"/>
+<path class="arrow" d="M56 111l-2.65 -0.424l-0 0.848Z" fill="#000" stroke="#000" stroke-width="0.08"/>
+<text x="41" y="109.45" text-anchor="middle" fill="#000" font-family="Consolas, Courier New, monospace" font-size="3.85" font-weight="400" transform="rotate(0 41 109.45)">0.30 ±0.20</text>
+<text x="106" y="110.4" text-anchor="middle" fill="#000" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="3.3" font-weight="400" transform="rotate(0 106 110.4)">Marking position indicative</text>
+<text x="11" y="123" text-anchor="start" fill="#000" font-family="Consolas, Courier New, monospace" font-size="3.45" font-weight="700" transform="rotate(0 11 123)">SIDE</text>
+<rect x="26" y="118" width="160" height="45" rx="2" stroke="#000" stroke-width="0.6" fill="none"/>
+<path class="detail" d="M56.0 118v4H30V159.0H56.0v4" fill="none" stroke="#000" stroke-width="0.35"/>
+<path class="detail" d="M156.0 118v4H182.0V159.0H156.0v4" fill="none" stroke="#000" stroke-width="0.35"/>
+<path class="detail" d="M56 122L156 122" fill="none" stroke="#000" stroke-width="0.35"/>
+<path class="extension" d="M187.8 118L200.6 118" fill="none" stroke="#000" stroke-width="0.23"/>
+<path class="extension" d="M187.8 163L200.6 163" fill="none" stroke="#000" stroke-width="0.23"/>
+<path class="dimension" d="M199 118L199 163" fill="none" stroke="#000" stroke-width="0.23"/>
+<path class="arrow" d="M199 118l-0.424 2.65l0.848 0Z" fill="#000" stroke="#000" stroke-width="0.08"/>
+<path class="arrow" d="M199 163l0.424 -2.65l-0.848 0Z" fill="#000" stroke="#000" stroke-width="0.08"/>
+<text x="197.45" y="140.5" text-anchor="middle" fill="#000" font-family="Consolas, Courier New, monospace" font-size="3.85" font-weight="400" transform="rotate(-90 197.45 140.5)">0.45 ±0.10</text>
+<text x="216" y="98" text-anchor="start" fill="#000" font-family="Consolas, Courier New, monospace" font-size="3.45" font-weight="700" transform="rotate(0 216 98)">ELECTRICAL DATA</text>
+<text x="216" y="108" text-anchor="start" fill="#000" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="3.65" font-weight="400" transform="rotate(0 216 108)">Resistance</text>
+<text x="286" y="108" text-anchor="end" fill="#000" font-family="Consolas, Courier New, monospace" font-size="3.9" font-weight="700" transform="rotate(0 286 108)">1 kΩ</text>
+<text x="216" y="116" text-anchor="start" fill="#000" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="3.65" font-weight="400" transform="rotate(0 216 116)">Tolerance</text>
+<text x="286" y="116" text-anchor="end" fill="#000" font-family="Consolas, Courier New, monospace" font-size="3.9" font-weight="700" transform="rotate(0 286 116)">±1%</text>
+<text x="216" y="124" text-anchor="start" fill="#000" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="3.65" font-weight="400" transform="rotate(0 216 124)">Power at 70 °C</text>
+<text x="286" y="124" text-anchor="end" fill="#000" font-family="Consolas, Courier New, monospace" font-size="3.9" font-weight="700" transform="rotate(0 286 124)">0.10 W</text>
+<text x="216" y="132" text-anchor="start" fill="#000" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="3.65" font-weight="400" transform="rotate(0 216 132)">Marking</text>
+<text x="286" y="132" text-anchor="end" fill="#000" font-family="Consolas, Courier New, monospace" font-size="3.9" font-weight="700" transform="rotate(0 286 132)">01B</text>
+<text x="216" y="140" text-anchor="start" fill="#000" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="3.65" font-weight="400" transform="rotate(0 216 140)">E96 value</text>
+<text x="286" y="140" text-anchor="end" fill="#000" font-family="Consolas, Courier New, monospace" font-size="3.9" font-weight="700" transform="rotate(0 286 140)">100 × 10 Ω</text>
+<path class="frame" d="M211 147L291 147" fill="none" stroke="#000" stroke-width="0.388056"/>
+<text x="216" y="155" text-anchor="start" fill="#000" font-family="Consolas, Courier New, monospace" font-size="3.45" font-weight="700" transform="rotate(0 216 155)">SUPPLIER PART</text>
+<text x="216" y="164" text-anchor="start" fill="#000" font-family="Consolas, Courier New, monospace" font-size="4" font-weight="400" transform="rotate(0 216 164)">0603WAF1001T5E</text>
+<path class="frame" d="M6 170L291 170" fill="none" stroke="#000" stroke-width="0.388056"/>
+<path class="frame" d="M117 170L117 204" fill="none" stroke="#000" stroke-width="0.388056"/>
+<path class="frame" d="M228 170L228 204" fill="none" stroke="#000" stroke-width="0.388056"/>
+<path class="frame" d="M117 190L291 190" fill="none" stroke="#000" stroke-width="0.388056"/>
+<path class="frame" d="M193 190L193 204" fill="none" stroke="#000" stroke-width="0.388056"/>
+<path class="frame" d="M258 170L258 204" fill="none" stroke="#000" stroke-width="0.388056"/>
+<text x="10" y="176.5" text-anchor="start" fill="#000" font-family="Consolas, Courier New, monospace" font-size="3.45" font-weight="700" transform="rotate(0 10 176.5)">DRAWING NOTES</text>
+<text x="10" y="182.7" text-anchor="start" fill="#000" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="3.05" font-weight="400" transform="rotate(0 10 182.7)">UNI-ROYAL, Thick Film Chip Resistors V.3, pp. 3-4.</text>
+<text x="10" y="188.1" text-anchor="start" fill="#000" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="3.05" font-weight="400" transform="rotate(0 10 188.1)">Both end bands have the same nominal width.</text>
+<text x="10" y="193.5" text-anchor="start" fill="#000" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="3.05" font-weight="400" transform="rotate(0 10 193.5)">Dimensions apply to the listed supplier part only.</text>
+<text x="10" y="198.9" text-anchor="start" fill="#000" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="3.05" font-weight="400" transform="rotate(0 10 198.9)">AI-generated reference. Use stated dimensions.</text>
+<text x="121" y="175.6" text-anchor="start" fill="#000" font-family="Consolas, Courier New, monospace" font-size="3.2" font-weight="700" transform="rotate(0 121 175.6)">OOMP ELECTRONICS</text>
+<path transform="translate(208 175.5) scale(0.9)" fill="#000" fill-rule="evenodd" d="M12.5 2.49845c1.38,0 2.5,1.11998 2.5,2.49998 0,1.38 -1.12,2.5 -2.5,2.5 -1.38,0 -2.5,-1.12 -2.5,-2.5 0,-1.38 1.12,-2.49998 2.5,-2.49998zm-7.5 0c1.38,0 2.5,1.11998 2.5,2.49998 0,1.38 -1.12,2.5 -2.5,2.5 -1.38,0 -2.5,-1.12 -2.5,-2.5 0,-1.38 1.12,-2.49998 2.5,-2.49998zm-2.5 -2.49845c-1.38,0 -2.5,1.12 -2.5,2.5l0 5c0,1.38 1.12,2.5 2.5,2.5l12.5 0c1.38,0 2.5,-1.12 2.5,-2.5l0 -5c0,-1.38 -1.12,-2.5 -2.5,-2.5l-12.5 0z"/>
+<text x="121" y="182.4" text-anchor="start" fill="#000" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="5.75" font-weight="600" transform="rotate(0 121 182.4)">Thick film chip resistor</text>
+<text x="121" y="187.7" text-anchor="start" fill="#000" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="3.25" font-weight="400" transform="rotate(0 121 187.7)">0603  ·  1 kΩ ±1%  ·  UNI-ROYAL  ·  LCSC C21190</text>
+<text x="121" y="195" text-anchor="start" fill="#000" font-family="Consolas, Courier New, monospace" font-size="2.85" font-weight="400" transform="rotate(0 121 195)">BIP39</text>
+<text x="121" y="201" text-anchor="start" fill="#000" font-family="Consolas, Courier New, monospace" font-size="3.55" font-weight="700" transform="rotate(0 121 201)">accuse later wise</text>
+<text x="197" y="195" text-anchor="start" fill="#000" font-family="Consolas, Courier New, monospace" font-size="2.85" font-weight="400" transform="rotate(0 197 195)">MD5-6</text>
+<text x="197" y="201" text-anchor="start" fill="#000" font-family="Consolas, Courier New, monospace" font-size="4.55" font-weight="700" transform="rotate(0 197 201)">01AFAB</text>
+<text x="232" y="176" text-anchor="start" fill="#000" font-family="Consolas, Courier New, monospace" font-size="2.85" font-weight="400" transform="rotate(0 232 176)">SCALE</text>
+<text x="232" y="184" text-anchor="start" fill="#000" font-family="Consolas, Courier New, monospace" font-size="4.35" font-weight="700" transform="rotate(0 232 184)">100:1</text>
+<text x="262" y="176" text-anchor="start" fill="#000" font-family="Consolas, Courier New, monospace" font-size="2.85" font-weight="400" transform="rotate(0 262 176)">UNITS</text>
+<text x="262" y="184" text-anchor="start" fill="#000" font-family="Consolas, Courier New, monospace" font-size="4.35" font-weight="700" transform="rotate(0 262 184)">mm</text>
+<text x="232" y="195" text-anchor="start" fill="#000" font-family="Consolas, Courier New, monospace" font-size="2.85" font-weight="400" transform="rotate(0 232 195)">FORMAT</text>
+<text x="232" y="201" text-anchor="start" fill="#000" font-family="Consolas, Courier New, monospace" font-size="3.8" font-weight="700" transform="rotate(0 232 201)">A4</text>
+<text x="262" y="195" text-anchor="start" fill="#000" font-family="Consolas, Courier New, monospace" font-size="2.85" font-weight="400" transform="rotate(0 262 195)">SHEET</text>
+<text x="262" y="201" text-anchor="start" fill="#000" font-family="Consolas, Courier New, monospace" font-size="3.8" font-weight="700" transform="rotate(0 262 201)">1 OF 1</text>
+<rect x="6" y="6" width="285" height="198" rx="3" stroke="black" stroke-width="1.05833" fill="none"/>
+</svg>

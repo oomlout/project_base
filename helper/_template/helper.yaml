@@ -1,0 +1,10 @@
+title: Simple label
+use: Create a one-line identification label.
+avoid: the text spans multiple lines.
+result: A standalone SVG containing escaped text.
+inputs:
+  text:
+    type: string
+    description: Short identifier without line breaks.
+match: {}
+dependencies: []
