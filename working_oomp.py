@@ -3,6 +3,21 @@ import oomp_helper
 import copy
 import oomlout_roboclick
 
+
+def template_identifiers(part_id):
+    """Supply template fields before add_parts, including on older OOMP installs."""
+    if hasattr(oomp, "alpha_identifiers"):
+        return oomp.alpha_identifiers(part_id)
+
+    from oomp_labels import printed_codes
+    alpha, words = printed_codes({"id": part_id})
+    return {
+        "md5_6_alpha": alpha,
+        "md5_6_alpha_upper": alpha.upper(),
+        "bip_39_4_word_space": words.replace("_", " "),
+    }
+
+
 def main(**kwargs):
     load_parts(**kwargs)
 
@@ -74,7 +89,7 @@ def create_generic(**kwargs):
                         part[deet] = data[deet]
 
         # Templates run before add_parts writes the final working.yaml.
-        part.update(oomp.alpha_identifiers(oomp.get_id(**part)))
+        part.update(template_identifiers(oomp.get_id(**part)))
 
         #working with variables
         if True:

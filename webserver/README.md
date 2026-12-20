@@ -1,6 +1,6 @@
 # Webserver
 
-Flask app for browsing generated parts from `parts/` and recording new manual entries into `working_manual.yaml`.
+Flask app for browsing generated parts from `parts/` and creating [part definitions](../config/part_details/README.md).
 
 ## Run
 
@@ -33,14 +33,21 @@ Create the name-to-IP record in the DNS service used by the visiting devices. In
 - `Reload Fast` promotes itself to a full rebuild if `config_ui.yaml` changes
 - `Reload All` rebuilds the cache from disk
 - `Run Generation` launches `action_make_all.py` in a separate visible Windows `cmd` window
-- `/add` records a new manual entry into `working_manual.yaml` at the repo root
+- `/add` creates `config/part_details/<oomp-id>/working.yaml` in the project
 - preview image selection is driven by `config_ui.yaml`
 - image previews are served through a derived-image route when possible instead of always using full-size originals
 - clicking preview images opens an in-page popup viewer with previous and next controls
 - image viewer data is loaded on demand per part instead of being embedded for every explore result up front
 - startup host and port are driven by `config_port.yaml`
 - part source directories are driven by `config_part_source.yaml`
-- part detail pages load full file inventory and image metadata on demand instead of storing it eagerly in the explore cache
+
+## Startup and refresh
+
+At startup each server process compiles the HTML templates and prepares the sort orders, short names, top-level taxonomy and default result rows for Explore and Short names. Queries and alternate sorts use the prepared records. Each request supplies its own session token, messages and edit permissions.
+
+The first 24 parts in name order also have their file inventories, hover previews, YAML display text and catalogue thumbnails prepared at startup. The in-memory detail cache retains the 128 most recently used entries. Set `PRELOAD_PARTS` in the Flask app factory overrides to adjust the initial count, or use zero to load details on demand. Thumbnail files are reused across restarts. The browser loads Three.js only when an STL viewer needs it.
+
+After an external build, choose **Tools → Reload fast**. It checks paths, modification times and file sizes, so replacing or renaming a preview refreshes the part even if the number of files stays the same. Use **Reload all** to reread every part. Saving manual attributes refreshes that part immediately. After changes, listing rows are rendered again on the next visit.
 
 ## Printing
 
@@ -112,13 +119,13 @@ The default deployment uses a trusted local network. Set `PART_MANUAL_EDIT_ENABL
 - each entry may point either to a `parts` directory or to a parent directory that contains `parts`
 - duplicate part ids use the first matching directory in the list
 - `Reload Fast` and `Reload All` both pick up part source config changes
-- full cache loads print a `[████░░░░] 50% 250/500  ETA 14s` progress bar that updates per part
+- full cache loads print a `[####----] 50% 250/500  ETA 14s` progress bar that updates per part
 
 ## Form Config
 
 - `config_form_base.yaml` is the default add-form config
 - `config_form.yaml` overrides it whenever that file exists
 - The default generic family exposes `taxonomy_1` through `taxonomy_15`
-- Add item saves each submission under `options` in the project-root `working_manual.yaml`. The population stage reads this list on every run alongside the built-in parts.
-- Entries with explicit taxonomy use that path. The hole-cover form derives a part ID from the diameter, depth and top-hole diameter. Other entries without taxonomy use their position in the manual list.
+- Add Item creates one YAML mapping per part. The hole-cover form derives the ID from the diameter, depth and top-hole diameter. Other forms supply taxonomy fields. Existing definitions are protected against overwrites.
+- Save additional measurements, sources and recipe inputs in that same definition. Manual Attributes on the detail page remain separate per-part overrides. Population also reads older project-root `working_manual.yaml` entries.
 - Run generation, then reload Explore to see new parts. The × beside a selected taxonomy level returns to its parent and keeps the applied search and sort.

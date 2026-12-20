@@ -12,8 +12,6 @@ import yaml
 from webserver.config_app import TAXONOMY_FIELD_COUNT, taxonomy_key
 from webserver.services import file_actions, file_previews, image_derivatives
 
-TRACKED_METADATA_FILES = {"working.yaml", "working_manual.yaml"}
-
 
 def format_file_size(size_bytes: int) -> str:
     if size_bytes < 1000:
@@ -215,11 +213,11 @@ def build_part_snapshot(part_dir: Path) -> dict[str, Any]:
         file_count += 1
         if _is_image_file(relative_path):
             image_relative_paths.append(relative_path)
-        if relative_path in TRACKED_METADATA_FILES:
-            stat = file_path.stat()
-            tracked_signatures[relative_path] = (int(stat.st_mtime_ns), int(stat.st_size))
+        stat = file_path.stat()
+        tracked_signatures[relative_path] = (stat.st_mtime_ns, stat.st_size)
 
     return {
+        "directory": str(part_dir),
         "file_count": file_count,
         "print_designs": file_actions.oomp_print_designs(part_dir, paths),
         "image_relative_paths": tuple(image_relative_paths),
@@ -430,7 +428,7 @@ def _print_load_progress(current: int, total: int, start_time: float) -> None:
     bar_width = 40
     pct = current / total if total > 0 else 0
     filled = int(bar_width * pct)
-    bar = "█" * filled + "░" * (bar_width - filled)
+    bar = "#" * filled + "-" * (bar_width - filled)
     elapsed = time.monotonic() - start_time
     if current > 0 and elapsed >= 0.5:
         rate = current / elapsed
@@ -451,9 +449,9 @@ def scan_parts(
     preview_priority: list[str] | None = None,
     search_field_names: list[str] | None = None,
     show_progress: bool = False,
-) -> tuple[dict[str, dict[str, Any]], dict[str, tuple[int, int, int]], list[str]]:
+) -> tuple[dict[str, dict[str, Any]], dict[str, dict[str, Any]], list[str]]:
     records: dict[str, dict[str, Any]] = {}
-    signatures: dict[str, tuple[int, int, int]] = {}
+    signatures: dict[str, dict[str, Any]] = {}
     errors: list[str] = []
     all_dirs = list_part_directories(parts_dirs)
     total = len(all_dirs)
@@ -490,7 +488,7 @@ def filter_parts(
     taxonomy_filters: dict[str, str],
     query: str = "",
     selected_search_fields: list[str] | None = None,
-    sort_name: str = "name",
+    sort_name: str | None = "name",
 ) -> list[dict[str, Any]]:
     query_tokens = _search_query_tokens(query)
     active_fields = list(selected_search_fields or [])
@@ -517,7 +515,7 @@ def filter_parts(
             if not all(token in normalized_haystack for token in query_tokens):
                 continue
         filtered.append(part)
-    return sort_parts(filtered, sort_name)
+    return sort_parts(filtered, sort_name) if sort_name else filtered
 
 
 def sort_parts(parts: list[dict[str, Any]], sort_name: str = "name") -> list[dict[str, Any]]:

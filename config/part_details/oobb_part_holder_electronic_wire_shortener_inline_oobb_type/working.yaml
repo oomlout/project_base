@@ -1,0 +1,13 @@
+taxonomy_1: oobb
+taxonomy_2: part
+taxonomy_3: holder
+taxonomy_4: electronic
+taxonomy_5: wire
+taxonomy_6: shortener_inline_oobb_type
+oobb_type: shortener_inline
+width: 3
+height: 5
+depth: 27
+# Enable outputs when the project supplies a get_shortener_inline recipe.
+run_scad: false
+run_solidcraft: false

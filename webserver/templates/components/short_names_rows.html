@@ -1,0 +1,59 @@
+{% from "components/icon.html" import icon %}
+{% for part in parts %}
+  <article
+    class="result-row short-name-row"
+    data-short-md5="{{ (part.short_names.md5_6_search_values or [part.short_names.md5_6_search]) | join(' ') }}"
+    data-short-bip39="{{ part.short_names.bip39_search }}"
+  >
+    <div class="result-row__preview">
+      {% if part.preview_file %}
+        <a
+          class="result-row__preview-link"
+          href="{{ url_for('parts.part_file', part_id=part.id, relative_path=part.preview_file) }}"
+          data-image-viewer-trigger="true"
+          data-part-id="{{ part.id }}"
+          data-image-index="{{ part.preview_file_index }}"
+          data-image-viewer-url="{{ url_for('parts.part_image_viewer_data', part_id=part.id) }}"
+        >
+          <img
+            class="result-row__image"
+            src="{{ part_image_url(part.id, part.preview_file, preset='explore_thumb') }}"
+            srcset="{{ part_image_url(part.id, part.preview_file, width=108, height=108) }} 1x, {{ part_image_url(part.id, part.preview_file, width=216, height=216) }} 2x"
+            sizes="54px"
+            alt="{{ part.name }}"
+            width="108"
+            height="108"
+            loading="lazy"
+            decoding="async"
+          >
+        </a>
+      {% else %}
+        <div class="result-row__image result-row__image--empty">No Preview</div>
+      {% endif %}
+    </div>
+
+    <div class="result-row__identity">
+      <h3 class="result-row__title">
+        <a href="{{ url_for('parts.part_detail', part_id=part.id) }}">{{ part.name }}</a>
+      </h3>
+      <p class="result-row__id">{{ part.id }}</p>
+      <div class="meta-pill-row result-row__meta short-name-row__codes">
+        {% if part.short_names.md5_6_alpha %}
+          <span class="meta-pill meta-pill--code">MD5 alpha {{ part.short_names.md5_6_alpha }}</span>
+        {% elif part.short_names.md5_6 %}
+          <span class="meta-pill meta-pill--code">md5_6 {{ part.short_names.md5_6 }}</span>
+        {% endif %}
+        {% if part.short_names.bip39_4_word %}
+          <span class="meta-pill">{{ part.short_names.bip39_4_word }}</span>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="result-row__actions">
+      <a class="button button--ghost button--small" href="{{ url_for('parts.part_detail', part_id=part.id) }}">Open</a>
+      {% if part.short_names.md5_6_alpha or part.short_names.md5_6 %}
+        <a class="button button--ghost button--small" href="{{ url_for('short_names.resolve_shortlink', extra=part.short_names.md5_6_alpha or part.short_names.md5_6) }}">Link</a>
+      {% endif %}
+    </div>
+  </article>
+{% endfor %}

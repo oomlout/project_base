@@ -100,7 +100,11 @@ def build_short_name_entry(part: dict[str, Any]) -> dict[str, Any]:
     identity = data.get("oomp_id") or data.get("id")
     digest = data.get("md5") or (digest_for(identity) if identity else "")
     if re.fullmatch(r"[0-9a-fA-F]{32}", str(digest)):
-        alpha, four = printed_codes(data)
+        try:
+            alpha, four = printed_codes(data)
+        except (ValueError, AttributeError):
+            # A malformed legacy word label must not prevent catalogue startup.
+            alpha = alpha_codes(digest)[1]
         md5_values.extend(alpha_codes(digest))
     if four:
         bip39_values.append(four)
@@ -158,7 +162,8 @@ def exact_short_name_matches(parts: list[dict[str, Any]], query: str) -> list[di
     query_code = normalize_code(query)
     query_words = normalize_words(query)
     matches = []
-    for entry in build_short_name_entries(parts):
+    for part in parts:
+        entry = part if "short_names" in part else build_short_name_entry(part)
         short_names = entry["short_names"]
         md5_candidates = short_names.get("md5_6_search_values", [short_names["md5_6_search"]])
         if query_code and query_code in md5_candidates:

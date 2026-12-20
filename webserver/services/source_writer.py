@@ -127,7 +127,7 @@ def load_manual_options(manual_path: Path) -> list[dict[str, Any]]:
     return _load_manual_document(manual_path)["options"]
 
 
-def _write_yaml_atomically(path: Path, document: dict[str, Any]) -> None:
+def write_yaml_atomically(path: Path, document: dict[str, Any]) -> None:
     temporary_path = None
     try:
         with NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as handle:
@@ -227,7 +227,7 @@ def write_part_manual_fields(document_path: Path, changes: dict[str, Any]) -> di
                 document[name] = value
 
         if document:
-            _write_yaml_atomically(path, document)
+            write_yaml_atomically(path, document)
         else:
             path.unlink(missing_ok=True)
 
@@ -246,7 +246,7 @@ def write_manual_entry(
         options = document["options"]
         options.append(values)
         manual_path.parent.mkdir(parents=True, exist_ok=True)
-        _write_yaml_atomically(manual_path, document)
+        write_yaml_atomically(manual_path, document)
 
     return {
         "target_file": manual_path,

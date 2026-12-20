@@ -11,6 +11,7 @@ from flask import Flask
 if __package__ in {None, ""}:
     sys.path.append(str(Path(__file__).resolve().parents[1]))
 
+from webserver.catalogue import preload
 from webserver.config_app import APP_TITLE
 from webserver.presentation import part_image_url
 from webserver.routes import register_blueprints
@@ -31,6 +32,7 @@ def create_app(config_overrides: dict[str, Any] | None = None) -> Flask:
     app = Flask(__name__)
     app.config.update(
         APP_TITLE=APP_TITLE,
+        PRELOAD_PARTS=24,
         SECRET_KEY=os.environ.get("WEBSERVER_SECRET_KEY") or secrets.token_hex(32),
         SESSION_COOKIE_SAMESITE="Lax",
         PART_MANUAL_EDIT_ENABLED=os.environ.get("PART_MANUAL_EDIT_ENABLED", "1") == "1",
@@ -49,7 +51,6 @@ def create_app(config_overrides: dict[str, Any] | None = None) -> Flask:
         CONFIG_FORM_PATH=_preferred_config_path(repo_root, "config_form.yaml"),
         CONFIG_PORT_PATH=_preferred_config_path(repo_root, "config_port.yaml"),
         CONFIG_QUICK_SUMMARY_PATH=_preferred_config_path(repo_root, "config_quick_summary.yaml"),
-        MANUAL_QUEUE_PATH=repo_root / "working_manual.yaml",
     )
     if config_overrides:
         app.config.update(config_overrides)
@@ -66,6 +67,7 @@ def create_app(config_overrides: dict[str, Any] | None = None) -> Flask:
         }
 
     register_blueprints(app)
+    preload(app)
 
     return app
 

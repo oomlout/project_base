@@ -1,0 +1,34 @@
+<svg class="plate-drawing" aria-hidden="true" viewBox="0 0 440 144" preserveAspectRatio="xMidYMid meet">
+  <defs>
+    <pattern id="holes" width="26" height="26" patternUnits="userSpaceOnUse">
+      <rect width="26" height="26" fill="var(--accent-primary)"/>
+      <circle cx="13" cy="13" r="6.5" fill="var(--surface-ink)"/>
+      <path d="M7 15Q13 10 19 15Q13 23 7 15" fill="var(--accent-deep)"/>
+    </pattern>
+    <rect id="plate" width="182" height="78" rx="8"/>
+    <rect id="beam" width="130" height="26" rx="7"/>
+    <g id="bolt" stroke="var(--surface-ink)" stroke-width="1.5">
+      <path d="M-11 0v5a11 5 0 0 0 22 0v-5" fill="var(--highlight)"/>
+      <ellipse rx="11" ry="5" fill="var(--highlight)"/>
+      <path d="M-4 0l2-1.5h4L4 0 2 1.5h-4Z"/>
+    </g>
+  </defs>
+  <g stroke="var(--accent-deep)" fill="none">
+    <path stroke-dasharray="5 5" d="M42 17l292 126M85 136l249-107M203 1l201 87M13 116l213-92"/>
+    <path d="M78 42l182 78M73 38l10 8M255 116l10 8M287 140l97-42M385 94l-2 8M288 136l-2 8"/>
+  </g>
+  <g stroke="var(--surface-ink)" stroke-width="2.5" stroke-linejoin="round">
+    <use href="#plate" transform="matrix(1 .43 -1 .43 182 22)" fill="var(--surface-ink)"/>
+    <use href="#plate" transform="matrix(1 .43 -1 .43 182 17)" fill="var(--accent-deep)"/>
+    <use href="#plate" transform="matrix(1 .43 -1 .43 182 11)" fill="url(#holes)"/>
+    <use href="#beam" transform="matrix(1 .43 -1 .43 182 33.36)" fill="var(--accent-deep)"/>
+    <use href="#beam" transform="matrix(1 .43 -1 .43 182 27)" fill="var(--surface-ink)"/>
+  </g>
+  <g fill="var(--accent-primary)" stroke="var(--accent-deep)" stroke-width="2">
+    <ellipse cx="208" cy="49.36" rx="9" ry="4"/>
+    <ellipse cx="234" cy="60.54" rx="9" ry="4"/>
+    <ellipse cx="260" cy="71.72" rx="9" ry="4"/>
+  </g>
+  <use href="#bolt" x="182" y="33"/>
+  <use href="#bolt" x="286" y="78"/>
+</svg>

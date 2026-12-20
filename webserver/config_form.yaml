@@ -3,7 +3,7 @@ default_family: generic
 families:
   generic:
     label: Hole cover entry
-    description: Record a manual hole cover option.
+    description: Create a hole cover definition in config/part_details.
     defaults:
       type_name: hole_cover
     fields:

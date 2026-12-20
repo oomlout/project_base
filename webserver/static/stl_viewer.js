@@ -1,8 +1,14 @@
-import * as THREE from "three";
-import { STLLoader } from "three/addons/loaders/STLLoader.js";
-import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+// Ordinary listing and image requests need no third-party scripts.
+async function loadModules() {
+  const [THREE, { STLLoader }, { OrbitControls }] = await Promise.all([
+    import("three"),
+    import("three/addons/loaders/STLLoader.js"),
+    import("three/addons/controls/OrbitControls.js"),
+  ]);
+  return { THREE, STLLoader, OrbitControls };
+}
 
-function createViewer(canvas) {
+function createViewer(canvas, { THREE, STLLoader, OrbitControls }) {
   const width = canvas.clientWidth || 480;
   const height = canvas.clientHeight || 360;
 
@@ -121,37 +127,37 @@ function createViewer(canvas) {
 }
 
 // ── Inline page viewers (canvas[data-stl-url]) ───────────────────────────────
+async function showInline(canvas) {
+  const viewer = createViewer(canvas, await loadModules());
+  viewer.loadSTL(canvas.dataset.stlUrl);
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll("canvas[data-stl-url]").forEach((canvas) => {
     // Popover canvases are inside display:none parents — init lazily on first visibility
     const isPopover = canvas.classList.contains("stl-viewer--popover");
     if (isPopover) {
-      let viewer = null;
       const trigger = canvas.closest(".file-list__link--stl");
       if (trigger) {
-        trigger.addEventListener("mouseenter", () => {
-          if (viewer) return;
-          viewer = createViewer(canvas);
-          viewer.loadSTL(canvas.dataset.stlUrl);
-        }, { once: true });
+        trigger.addEventListener("mouseenter", () => showInline(canvas), { once: true });
       }
     } else {
-      const viewer = createViewer(canvas);
-      viewer.loadSTL(canvas.dataset.stlUrl);
+      showInline(canvas);
     }
   });
 });
 
 // ── Modal viewer API ──────────────────────────────────────────────────────────
 let _modalViewer = null;
+let mountId = 0;
 
 window.STLViewerModal = {
-  mount(canvas, url) {
-    if (_modalViewer) {
-      _modalViewer.dispose();
-      _modalViewer = null;
-    }
-    _modalViewer = createViewer(canvas);
+  async mount(canvas, url) {
+    this.unmount();
+    const id = mountId;
+    const modules = await loadModules();
+    if (id !== mountId) return;
+    _modalViewer = createViewer(canvas, modules);
     _modalViewer.loadSTL(url);
     // Force a resize after the browser has painted the now-visible canvas
     requestAnimationFrame(() => {
@@ -165,6 +171,7 @@ window.STLViewerModal = {
     });
   },
   unmount() {
+    mountId += 1;
     if (_modalViewer) {
       _modalViewer.dispose();
       _modalViewer = null;

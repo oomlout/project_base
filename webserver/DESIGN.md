@@ -20,6 +20,12 @@ https://github.com/oomlout/oomlout_oobb_version_5
 
 Reference its RENDER_STYLE.md for the original material colours and colour hierarchy.
 
+### Parts Explorer
+
+The header and browser tab share the two-by-two mounting plate in [plate.svg](static/plate.svg). The catalogue pages use a [seven-by-three plate and bolted strip](templates/components/plate.html) on a dotted grid. Keep the mounting pitch consistent and use sunflower yellow for the fasteners and visible result count. Hide the illustration when space is tight so the heading and count stay readable.
+
+Use the local Space Grotesk, Inter and IBM Plex Mono font files. Keep the part name most prominent in each row, followed by the deep teal monospace identifier and the muted taxonomy path. Use the same row highlight for keyboard focus and pointer hover.
+
 Do not generate alternative colour schemes, randomly select design movements, or reinvent the brand for each project.
 
 Creativity should come from composition, typography, illustration, layout, interaction and the application of the established colours, not from introducing new colours.

@@ -11,7 +11,7 @@ from flask import Blueprint, abort, current_app, flash, jsonify, redirect, rende
 
 from webserver.presentation import build_manual_form_values, part_image_url, positive_int_arg
 from webserver.runtime import reload_part_source_config, reload_ui_config
-from webserver.services import file_actions, file_previews, generation_runner, image_derivatives, parts_repository, print_client, source_writer, svg_print_runner
+from webserver.services import file_actions, file_previews, generation_runner, image_derivatives, print_client, source_writer, svg_print_runner
 from webserver.services.request_security import valid_csrf
 
 parts_blueprint = Blueprint("parts", __name__)
@@ -200,11 +200,10 @@ def _load_part_or_404(part_id: str) -> dict[str, object]:
 
 
 def _load_part_with_assets_or_404(part_id: str) -> dict[str, object]:
-    part = _load_part_or_404(part_id)
-    return parts_repository.populate_part_assets(
-        part,
-        current_app.config["CONFIG_UI"]["preview_priority"],
-    )
+    part = current_app.config["PARTS_CACHE"].get_part_with_assets(part_id)
+    if part is None:
+        abort(404)
+    return part
 
 
 def _build_part_viewer_payload(part: dict[str, object]) -> dict[str, object]:
@@ -262,11 +261,6 @@ def part_detail(part_id: str):
     file_inventory_tree = _build_file_inventory_tree(part.get("files", []))
     manual_fields = current_app.config["CONFIG_UI"]["manual_fields"]
     previewable = part.get("preview_file")
-    working_yaml_text = yaml.safe_dump(
-        part["working_yaml"],
-        allow_unicode=False,
-        sort_keys=False,
-    )
     quick_summary_tags = current_app.config["CONFIG_QUICK_SUMMARY"]["tags"]
     quick_summary_items = _build_quick_summary_items(part, quick_summary_tags)
     return render_template(
@@ -281,7 +275,7 @@ def part_detail(part_id: str):
         working_manual_text=_manual_yaml(part["working_manual"]),
         can_edit_manual_attributes=_can_edit_manual_attributes(part) and not part["working_manual_error"],
         manual_value_limit=source_writer.MANUAL_VALUE_LIMIT,
-        working_yaml_text=working_yaml_text,
+        working_yaml_text=part["working_yaml_text"],
         quick_summary_items=quick_summary_items,
         image_viewer_enabled=True,
     )

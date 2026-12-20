@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from flask import Blueprint, current_app, redirect, render_template, request, url_for
 
+from webserver.catalogue import listing_rows
 from webserver.services import short_names as short_name_service
 
 short_names_blueprint = Blueprint("short_names", __name__)
@@ -9,10 +10,12 @@ short_names_blueprint = Blueprint("short_names", __name__)
 
 def _render_short_names(query: str):
     cache = current_app.config["PARTS_CACHE"]
-    entries = short_name_service.build_short_name_entries(cache.get_parts())
+    catalogue = cache.catalogue()
+    entries = catalogue.sorted["name"]
     filtered_entries = short_name_service.filter_short_name_entries(entries, query)
     return render_template(
         "short_names.html",
+        rows=listing_rows(catalogue, "short_names", filtered_entries),
         all_parts=entries,
         parts=filtered_entries,
         query=query,
@@ -54,14 +57,14 @@ def resolve_shortlink(extra: str):
     if part is not None:
         return redirect(url_for("parts.part_detail", part_id=part["id"]))
 
-    all_parts = cache.get_parts()
+    all_parts = cache.catalogue().sorted["name"]
     short_name_matches = short_name_service.exact_short_name_matches(all_parts, extra)
     if len(short_name_matches) == 1:
         return redirect(url_for("parts.part_detail", part_id=short_name_matches[0]["id"]))
 
     short_name_search_query = _short_name_query(extra)
     short_name_search_matches = short_name_service.filter_short_name_entries(
-        short_name_service.build_short_name_entries(all_parts),
+        all_parts,
         short_name_search_query,
     )
     if len(short_name_search_matches) == 1:

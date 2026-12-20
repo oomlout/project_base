@@ -5,6 +5,10 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#121212">
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='plate.svg') }}">
+    {% for font in ('inter', 'space-grotesk', 'ibm-plex-mono') %}
+      <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ url_for('static', filename='fonts/' ~ font ~ '.woff2') }}">
+    {% endfor %}
     <title>{% block title %}{{ app_title }}{% endblock %}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     {% block head_extra %}{% endblock %}

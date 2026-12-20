@@ -51,7 +51,7 @@ document.addEventListener("DOMContentLoaded", () => {
       countNode.textContent = String(visibleTotal);
     }
     if (modeNode) {
-      modeNode.textContent = mode;
+      modeNode.textContent = mode === "bip39" ? "Words" : "Code";
     }
   };
 

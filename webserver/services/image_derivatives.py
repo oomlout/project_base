@@ -6,6 +6,7 @@ import os
 import re
 import tempfile
 import xml.etree.ElementTree as ET
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -129,10 +130,12 @@ def get_served_image_path(
     if settings["width"] is None and settings["height"] is None:
         return original_path
 
-    if _derivative_would_not_help(original_path, settings):
+    stat = original_path.stat()
+    dimensions, format_name = _raster_metadata(original_path, stat.st_mtime_ns, stat.st_size)
+    if _derivative_would_not_help(dimensions, settings):
         return original_path
 
-    derivative_path = _build_derivative_path(original_path, image_serving_config, settings)
+    derivative_path = _build_derivative_path(original_path, image_serving_config, settings, stat, format_name)
     if derivative_path.exists():
         logger.debug("Image derivative cache hit: %s", derivative_path)
         return derivative_path
@@ -151,11 +154,11 @@ def _build_derivative_path(
     source_path: Path,
     image_serving_config: dict[str, Any],
     settings: dict[str, Any],
+    stat: os.stat_result,
+    format_name: str,
 ) -> Path:
     cache_root = resolve_image_cache_dir(image_serving_config)
-    stat = source_path.stat()
     source_key = hashlib.sha256(str(source_path).lower().encode("utf-8")).hexdigest()
-    format_name = _pick_output_format(source_path)
     width = settings.get("width") or 0
     height = settings.get("height") or 0
     fit = settings.get("fit", DEFAULT_FIT)
@@ -217,8 +220,8 @@ def _write_derivative(
         image.save(derivative_path, format=output_format, **save_kwargs)
 
 
-def _derivative_would_not_help(source_path: Path, settings: dict[str, Any]) -> bool:
-    source_width, source_height = read_image_dimensions(source_path)
+def _derivative_would_not_help(dimensions: tuple[int, int], settings: dict[str, Any]) -> bool:
+    source_width, source_height = dimensions
     if not source_width or not source_height:
         return False
     requested_width = settings.get("width")
@@ -235,19 +238,14 @@ def _derivative_would_not_help(source_path: Path, settings: dict[str, Any]) -> b
     return False
 
 
-def _pick_output_format(source_path: Path) -> str:
-    suffix = source_path.suffix.lower()
-    if suffix == ".png":
-        width, height = read_image_dimensions(source_path)
-        if width is None or height is None:
-            return "png"
+@lru_cache(maxsize=2048)
+def _raster_metadata(source_path: Path, mtime_ns: int, size: int) -> tuple[tuple[int, int], str]:
+    """Key by the same file version as the derivative on disk."""
     try:
         with Image.open(source_path) as image:
-            if _has_alpha(image):
-                return "png"
+            return image.size, "png" if _has_alpha(image) else "webp"
     except Exception:
-        return "png"
-    return "webp"
+        return (0, 0), "png"
 
 
 def _has_alpha(image: Image.Image) -> bool:

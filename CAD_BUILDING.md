@@ -36,7 +36,7 @@ kwargs.setdefault("run_solidcraft", "working_scad")
 
 You can also call `action_make_all.main(run_solidcraft="working_scad")`. This selects the shared source for every enabled part while preserving per-part `run_solidcraft=False`. `run_scad=False` only disables the separate SCAD output; it does not prevent native generation from SCAD definitions.
 
-For individual parts, set `option["run_solidcraft"] = "working_scad"` during population. With the ordinary project-wide `True` switch, each such part uses its SCAD recipe; other enabled parts retain their separate native recipes. An explicit project source override takes precedence over per-part source selection. The make-action default is `"working_scad"`. Pass `run_solidcraft=True` to use the independent native recipes, or `False` to disable SolidCraft.
+For individual parts, set `run_solidcraft: working_scad` in the part's config YAML. With the ordinary project-wide `True` switch, each such part uses its SCAD recipe. Other enabled parts retain their separate native recipes. An explicit project source override takes precedence over per-part source selection. The make-action default is `"working_scad"`. Pass `run_solidcraft=True` to use the independent native recipes, or `False` to disable SolidCraft.
 
 For direct generation without population or other actions:
 
@@ -123,23 +123,25 @@ Make-all supports an explicit `main(run_solidcraft=False)` opt-out.
 
 `oobb_details` can carry the full project details dictionary, including custom dimensions, taxonomy fields and nested metadata. These values pass through to the native recipe's `**kwargs`; there is no supported-key allowlist or required `OOBB_DETAILS` declaration. This behavior lives in the shared helper's `components/construction/working.py`.
 
-Declare the CAD type and desired outputs during population:
+Use [one config file per part](config/part_details/README.md). Put all discovered measurements, references and recipe inputs in the same file. For example, create `config/part_details/oobb_part_plate/working.yaml` with these fields.
 
-```python
-option["oobb_type"] = "plate"
-option["width"] = 3
-option["height"] = 3
-option["depth"] = 3
-option["run_scad"] = True
-option["run_solidcraft"] = True
+```yaml
+taxonomy_1: oobb
+taxonomy_2: part
+taxonomy_3: plate
+oobb_type: plate
+width: 3
+height: 3
+depth: 3
+run_scad: true
+run_solidcraft: true
 ```
 
-`working_oomp_populate` writes these into the part definition:
+`working_oomp_populate` copies the fields into the generated part's `oobb_details`, including these values.
 
 ```yaml
 oobb_details:
   oobb_type: plate
-  oobb_name: plate
   width: 3
   height: 3
   depth: 3
@@ -168,8 +170,8 @@ fails clearly; it never silently calls `get_base`. `oobb_name` can be a variant
 or legacy name; it does not override the type. Old definitions without
 `oobb_type` retain name-based dispatch.
 
-The two output controls are independent and default to true when omitted. Use
-a boolean for run_scad and True, False or "working_scad" for run_solidcraft. False skips that part's route and preserves previous files.
+For typed parts, population defaults to `run_scad: true` and `run_solidcraft: false`. Use
+a boolean for `run_scad` and a boolean or `working_scad` for `run_solidcraft`. Disabling a route preserves previous files.
 Project-wide run switches still apply. `action_make_all.py` enables both
 backends; direct calls to `working.main()` still require `run_solidcraft=True`
 in the tested helper environment. The native adapter automatically uses this project's
@@ -182,10 +184,9 @@ SolidCraft helper environment, as before. Native verification includes an
 internal SCAD render of the native recipe's expanded definition even when the
 separate SCAD output route is disabled.
 
-For persistent changes, edit population options/defaults or use the existing
-manual part metadata workflow. Direct edits to generated `working.yaml` can be
-overwritten by population. Population leaves non-CAD options without an
-`oobb_type` alone.
+For persistent changes, edit `config/part_details/<oomp-id>/working.yaml`.
+Population can overwrite direct edits to generated files. Non-CAD definitions
+can omit `oobb_type`.
 
 ## Maintenance and tests
 

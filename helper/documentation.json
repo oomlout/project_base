@@ -348,7 +348,8 @@
     "title": "Simple label",
     "use": "Create a one-line identification label.",
     "used_by": [
-      "example_plate"
+      "example_plate",
+      "oobb_part_holder_electronic_wire_shortener_inline_oobb_type"
     ]
   },
   {

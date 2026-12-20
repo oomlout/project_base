@@ -122,7 +122,7 @@ class WebserverAppTests(unittest.TestCase):
             self.assertEqual(part["preview_items"][1]["relative_path"], "notes.txt")
             self.assertEqual(part["preview_items"][2]["relative_path"], "shape.scad")
 
-    def test_add_route_records_manual_entry(self) -> None:
+    def test_add_route_creates_one_definition_and_refuses_overwrite(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)
             parts_dir = root / "parts"
@@ -136,7 +136,8 @@ class WebserverAppTests(unittest.TestCase):
                     "TESTING": True,
                     "PARTS_DIR": parts_dir,
                     "PARTS_SOURCE_DIR": source_dir,
-                    "MANUAL_QUEUE_PATH": manual_path,
+                    "REPO_ROOT": root,
+                    "CONFIG_FORM_PATH": Path(__file__).resolve().parents[1] / "config_form.yaml",
                     "SECRET_KEY": "test",
                 }
             )
@@ -153,14 +154,26 @@ class WebserverAppTests(unittest.TestCase):
             )
 
             self.assertEqual(response.status_code, 200)
-            self.assertTrue(manual_path.exists())
-            with manual_path.open("r", encoding="utf-8") as handle:
-                loaded = yaml.safe_load(handle) or {}
-            self.assertEqual(list(loaded.keys()), ["options"])
-            self.assertEqual(loaded["options"][0]["type_name"], "hole_cover")
-            self.assertEqual(loaded["options"][0]["diameter"], 40)
-            self.assertEqual(loaded["options"][0]["depth"], 30)
-            self.assertEqual(loaded["options"][0]["hole_top_diameter"], 20)
+            self.assertFalse(manual_path.exists())
+            part_id = "oobb_part_hole_cover_40_mm_diameter_30_mm_depth_20_mm_hole_top_diameter"
+            target = root / "config" / "part_details" / part_id / "working.yaml"
+            self.assertIn(target.relative_to(root).as_posix().encode(), response.data)
+            loaded = yaml.safe_load(target.read_text())
+            self.assertEqual(loaded["oobb_type"], "hole_cover")
+            self.assertEqual(loaded["diameter"], 40)
+            self.assertEqual(loaded["depth"], 30)
+            self.assertEqual(loaded["hole_top_diameter"], 20)
+            from part_details import load_definitions
+            self.assertEqual(load_definitions(root), [loaded])
+
+            with target.open("a") as handle:
+                handle.write("custom: preserved\n")
+            saved = target.read_bytes()
+            response = client.post("/add", data={
+                "family": "generic", "diameter": "40", "depth": "30", "hole_top_diameter": "20",
+            })
+            self.assertIn(b"already exists", response.data)
+            self.assertEqual(target.read_bytes(), saved)
 
     def test_explore_route_renders(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:

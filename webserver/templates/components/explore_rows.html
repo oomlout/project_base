@@ -1,0 +1,84 @@
+{% from "components/icon.html" import icon %}
+{% for part in parts %}
+  <article
+    class="result-row part-card" data-print-scope
+    {% for field in search_field_options %}
+      data-search-{{ field.name.replace('_', '-') }}="{{ part.search_index_by_field.get(field.name, '') }}"
+    {% endfor %}
+  >
+    <div class="result-row__preview">
+      {% if part.preview_file %}
+        <a
+          class="result-row__preview-link"
+          href="{{ url_for('parts.part_file', part_id=part.id, relative_path=part.preview_file) }}"
+          data-image-viewer-trigger="true"
+          data-part-id="{{ part.id }}"
+          data-image-index="{{ part.preview_file_index }}"
+          data-image-viewer-url="{{ url_for('parts.part_image_viewer_data', part_id=part.id) }}"
+        >
+          <img
+            class="result-row__image"
+            src="{{ part_image_url(part.id, part.preview_file, preset='explore_thumb') }}"
+            srcset="{{ part_image_url(part.id, part.preview_file, width=108, height=108) }} 1x, {{ part_image_url(part.id, part.preview_file, width=216, height=216) }} 2x"
+            sizes="54px"
+            alt="{{ part.name }}"
+            width="108"
+            height="108"
+            loading="lazy"
+            decoding="async"
+          >
+        </a>
+      {% else %}
+        <div class="result-row__image result-row__image--empty">No Preview</div>
+      {% endif %}
+    </div>
+
+    <div class="result-row__identity">
+      <h3 class="result-row__title">
+        <a href="{{ url_for('parts.part_detail', part_id=part.id) }}">{{ part.name }}</a>
+      </h3>
+      <p class="result-row__id">{{ part.id }}</p>
+      <p class="result-row__taxonomy">{{ part.taxonomy_breadcrumb or "No taxonomy path yet" }}</p>
+      <div class="meta-pill-row result-row__meta">
+        <span class="meta-pill meta-pill--images">{{ part.image_count }} image{{ '' if part.image_count == 1 else 's' }}</span>
+        <span class="meta-pill meta-pill--files">{{ part.file_count }} file{{ '' if part.file_count == 1 else 's' }}</span>
+        <span class="meta-pill">{{ part.source_label }}</span>
+      </div>
+    </div>
+
+    <div class="result-row__tools">
+      {% if token and part.print_designs %}
+        <div class="quick-print" role="group" aria-label="Print {{ part.name }}">
+          {{ icon('printer') }}
+          {% for code, label in print_shortcuts %}
+            {% set design = shortcut_design(part.print_designs, code) %}
+            {% if design %}
+              <form method="post" action="{{ url_for('parts.quick_print', part_id=part.id, code=code) }}"
+                    data-print-action data-print-label="{{ code }}">
+                <input type="hidden" name="csrf_token" value="{{ token }}">
+                <button class="print-code" type="submit" title="{{ label }} · {{ design }}"
+                        aria-label="{{ code }} — {{ label }} · {{ design }} for {{ part.name }}">{{ code }}</button>
+              </form>
+            {% endif %}
+          {% endfor %}
+        </div>
+      {% endif %}
+      <div class="result-row__actions">
+        <a class="button button--ghost button--small" href="{{ url_for('parts.part_detail', part_id=part.id) }}">Open {{ icon('arrow-up-right') }}</a>
+        {% if part.preview_file %}
+          <a
+            class="button button--ghost button--small"
+            href="{{ url_for('parts.part_file', part_id=part.id, relative_path=part.preview_file) }}"
+            data-image-viewer-trigger="true"
+            data-part-id="{{ part.id }}"
+            data-image-index="{{ part.preview_file_index }}"
+            data-image-viewer-url="{{ url_for('parts.part_image_viewer_data', part_id=part.id) }}"
+          >{{ icon('image') }} Image</a>
+        {% endif %}
+      </div>
+    </div>
+    {% if token and part.print_designs %}
+      <ul class="print-feedback list-reset" data-print-feedback aria-live="polite" aria-label="Print jobs"></ul>
+    {% endif %}
+  </article>
+{% endfor %}
