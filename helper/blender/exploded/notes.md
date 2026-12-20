@@ -1,0 +1,1 @@
+The example validates a camera recipe without starting Blender. The worker fits the projected model bounds at the requested image aspect ratio. Supply separate instances with explode_mm offsets in world coordinates.

@@ -1,0 +1,16 @@
+# This is a rendering fixture, independent of the OOMP catalogue.
+blender:
+  width: 480
+  height: 320
+  samples: 4
+  objects:
+    - source: plate.stl
+      material: teal
+    - source: plate.stl
+      material: yellow
+      position_mm: [0, 0, 6]
+      explode_mm: [0, 0, 16]
+  views:
+    render: blender/studio
+    render_top: blender/top
+    render_exploded: blender/exploded

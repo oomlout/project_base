@@ -1,5 +1,7 @@
 # Using the folder helpers in a new project
 
+Try the [Blender starter](../BLENDER.md) with `python -m helper.blender.example`. The registered camera and material examples work without Blender. Rendering the full fixture requires Blender on PATH or `BLENDER_EXE`.
+
 The examples depend on Python 3.10+ and PyYAML. They run without a CAD installation, a browser server or access to any sibling repository.
 
 For print work, open the [A4 drawing and label guide](A4_GUIDE.md) and [four-page proof](a4_review.pdf). The [multi-view examples](dimension/a4_examples/documentation.html) and [drawer labels](label/drawer/documentation.html) include their source code and sample inputs.

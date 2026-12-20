@@ -1,0 +1,26 @@
+title: Rubber grip
+use: Set the colour and finish of a rubber grip surface in Blender or glTF.
+avoid: a measured spectral response or a transparent material is required.
+result: sRGB bytes, linear base colour, metallic and roughness factors.
+inputs:
+  rgb:
+    type: array
+    description: Three integer sRGB channels from 0 to 255.
+    default: [42, 42, 45]
+  metallic:
+    type: number
+    description: Metallic factor.
+    min: 0
+    max: 1
+    default: 0
+  roughness:
+    type: number
+    description: Surface roughness.
+    min: 0
+    max: 1
+    default: 0.61
+match:
+  fields:
+    finish: [rubber]
+dependencies:
+  - helper/material/settings.py

@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Three-quarter studio · Project Base</title><style>*{box-sizing:border-box}body{margin:0;background:linear-gradient(115deg,#ffd6e0,#ffecd2 18%,#fff9c4 33%,#c8f7dc 49%,#c4f1f9 64%,#c3e0ff 78%,#e5d4ff 92%,#ffc8dd) fixed;color:#2d3748;font:16px/1.55 Inter,"Segoe UI",sans-serif}
+main{max-width:1300px;margin:auto;padding:28px 4vw 80px}
+h1,h2,h3{font-family:Poppins,"Segoe UI",sans-serif;line-height:1.15;letter-spacing:-.035em;margin:.3em 0 .6em}h1{font-size:clamp(2.2rem,5vw,3.7rem)}h2{font-size:1.55rem}
+header,article,.bar,section{background:#ffffffdc;border:1px solid #fff;border-radius:24px;padding:24px;box-shadow:0 12px 36px #33457610;overflow-wrap:anywhere}
+header{padding:clamp(22px,3vw,38px);margin:16px 0}header p{max-width:60rem; font-size:1.12rem;margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,315px),1fr));gap:18px}
+.bar,nav,.links{display:flex;align-items:center;flex-wrap:wrap;gap:10px}.bar{margin:18px 0;padding:14px 20px}
+a{color:#4f409f;text-underline-offset:4px;font-weight:650}
+button,input,select{min-width:0;max-width:100%;border:1px solid #c8c9de;background:white;padding:10px 16px;color:inherit;font:inherit;border-radius:14px}input{flex:1 1 235px}button{cursor:pointer}button:hover,button.active{color:white;background:#5743b2}
+small,.pill{font-weight:700;font-size:.78rem;letter-spacing:.07em;text-transform:uppercase;color:#5743b2}.pill{float:right;padding:4px 10px;border-radius:20px;background:#ffecd2;color:#843f00}.Verified{background:#c8f7dc;color:#165d44}
+section{margin:16px 0}article{display:flex;flex-direction:column;gap:12px;min-width:0}article p,article h2{margin:0}article .links{margin-top:auto}img,.missing{width:100%;object-fit:contain;height:180px;background:white;border-radius:16px;padding:8px}.missing{display:grid;place-items:center}section img{height:320px}
+pre,code{font:14px/1.6 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}pre{padding:18px;border-radius:14px;background:#f4f4ff}summary{cursor:pointer;color:#493b93;font-weight:600}li{margin:5px 0}
+[hidden]{display:none!important}#count{margin-left:auto}nav{padding:0 4px}.brand{font-weight:800;letter-spacing:.06em;color:#5140a9;margin-right:auto}
+@media(max-width:600px){main{padding:14px}article,section{padding:16px}button{padding:8px 10px}}
+@media(prefers-contrast:more){article,header,section,.bar{background:white;border-color:#2d3748}}
+
+header h1{margin:.14em 0 .22em}article h2 a,.brand{text-decoration:none}a:hover{text-decoration:underline}
+.location{display:block;margin:.45rem 0;overflow-wrap:anywhere;font-size:.87rem}.location code{white-space:normal}
+</style>
+<main><nav><a class="brand" href="../../documentation.html">Project Base / Helpers</a>
+<a href="../../documentation.md">AI index</a> <a href="../../documentation.json">JSON</a>
+<a href="../../AGENTS.md">Agent guide</a></nav><header><span class="pill Verified">Verified</span><small>blender</small><h1>Three-quarter studio</h1><p>Show the assembled model with a floor shadow.</p><p>Avoid when a perspective camera or a dimensioned drawing is required.</p>
+<strong>Source files relative to the project root</strong><a class="location" href="working.py"><code>helper/blender/studio/working.py</code></a><details><summary>Shared files relative to the project root</summary><a class="location" href="../../../helper/blender/settings.py"><code>helper/blender/settings.py</code></a><a class="location" href="../../../components/render_printed_pieces.py"><code>components/render_printed_pieces.py</code></a><a class="location" href="../../../helper/blender/pipeline.py"><code>helper/blender/pipeline.py</code></a><a class="location" href="../../../helper/blender/example.py"><code>helper/blender/example.py</code></a><a class="location" href="../../../helper/blender/example.yaml"><code>helper/blender/example.yaml</code></a><a class="location" href="../../../helper/material/palette.yaml"><code>helper/material/palette.yaml</code></a></details></header>
+<nav class="bar"><a href="working.py">Source</a><a href="test_working.py">Tests</a>
+<a href="helper.yaml">Definition</a><a href="reference.md">Markdown</a><button data-copy>Copy for AI</button><pre hidden># blender/studio
+
+Show the assembled model with a floor shadow.
+
+Avoid when a perspective camera or a dimensioned drawing is required.
+
+## Source files relative to the project root
+
+- [`helper/blender/studio/working.py`](working.py)
+
+## Run from the repository root
+
+```sh
+python action_helper.py example blender/studio
+python action_helper.py test blender/studio
+python action_helper.py docs blender/studio
+```
+
+## Example input
+
+```yaml
+eye: [0.69, -0.28, 1]
+```
+
+## Expected result
+
+Orthographic camera, lighting and framing instructions for the Blender worker.
+
+## Parameters
+
+- eye (array, default [0.69, -0.28, 1]) Nonzero XYZ direction from target towards camera.
+- margin (number, default 1.18, min 1, max 5) Frame size divided by fitted model size.
+- transparent (boolean, default False) Remove the floor and use a transparent film.
+- exposure (number, default -0.85, min -8, max 8) Exposure adjustment in stops.
+
+## Selection
+
+```json
+{&quot;fields&quot;: {&quot;blender_style&quot;: [&quot;studio&quot;]}}
+```
+
+## Verification
+
+Verified · [Tests](test_working.py) · [Source](working.py) · [Metadata](helper.yaml) · [Usage](usage.md)
+
+The example validates a camera recipe without starting Blender. The worker fits the projected model bounds at the requested image aspect ratio. Use the margin to leave space around the model.
+
+## Local dependencies
+
+- [`helper/blender/settings.py`](../../../helper/blender/settings.py)
+- [`components/render_printed_pieces.py`](../../../components/render_printed_pieces.py)
+- [`helper/blender/pipeline.py`](../../../helper/blender/pipeline.py)
+- [`helper/blender/example.py`](../../../helper/blender/example.py)
+- [`helper/blender/example.yaml`](../../../helper/blender/example.yaml)
+- [`helper/material/palette.yaml`](../../../helper/material/palette.yaml)
+</pre></nav>
+<section><h2>Examples</h2><div class="grid"><a href="examples/01_typical/input.yaml"><img loading="lazy" alt="Three-quarter studio" src="examples/01_typical/preview.png">examples/01_typical/input.yaml</a></div><p>Orthographic camera, lighting and framing instructions for the Blender worker.</p>
+<pre>python action_helper.py example blender/studio
+python action_helper.py test blender/studio</pre></section>
+<section><h2>Parameters</h2><ul><li>eye (array, default [0.69, -0.28, 1]) Nonzero XYZ direction from target towards camera.</li><li>margin (number, default 1.18, min 1, max 5) Frame size divided by fitted model size.</li><li>transparent (boolean, default False) Remove the floor and use a transparent film.</li><li>exposure (number, default -0.85, min -8, max 8) Exposure adjustment in stops.</li></ul><h2>Verification</h2><p>The example validates a camera recipe without starting Blender. The worker fits the projected model bounds at the requested image aspect ratio. Use the margin to leave space around the model.</p></section>
+<section id="usage"><h2>Used by</h2><details><summary>0 matches</summary><ul></ul></details></section></main><script>const cards = Array.from(document.querySelectorAll('article'));
+const buttons = document.querySelectorAll('[data-mode]');
+let mode = "Helpers";
+function filter(){
+  const terms = document.querySelector('#find').value.toLowerCase().trim().split(/\s+/);
+  const category = document.querySelector('#category').value;
+  let count = 0;
+  for(const card of cards){
+    card.hidden = (category && card.dataset.category !== category) ||
+                  !terms.every(w => card.dataset.text.includes(w));
+    if(!card.hidden) count++;
+    for(const pane of card.querySelectorAll('[data-pane]')){
+      pane.hidden = !pane.dataset.pane.split(' ').includes(mode);
+    }
+  }
+  document.querySelector('#count').textContent = count + " of " + cards.length;
+}
+if(document.querySelector('#find')){
+  for(const button of buttons) button.onclick = () => {
+    mode = button.dataset.mode;
+    for(const other of buttons){
+      other.classList.toggle('active', other === button);
+      other.setAttribute('aria-pressed', String(other === button));
+    }
+    filter();
+  };
+  document.querySelector('#find').oninput = filter;
+  document.querySelector('#category').onchange = filter;
+  filter();
+}
+for(const button of document.querySelectorAll('[data-copy]')){
+  button.onclick = async () => {
+    const source = button.nextElementSibling;
+    try {
+      await navigator.clipboard.writeText(source.textContent);
+      button.textContent = 'Copied';
+    } catch {
+      source.hidden = false;
+      const range = document.createRange();
+      range.selectNodeContents(source);
+      window.getSelection().removeAllRanges();
+      window.getSelection().addRange(range);
+      button.textContent = 'Selected · press Ctrl+C';
+    }
+  };
+}
+</script></html>

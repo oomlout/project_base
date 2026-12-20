@@ -63,6 +63,10 @@ def run(**kwargs):
             import working_printed_pieces
             working_printed_pieces.main(**kwargs_2)
 
+    if kwargs.get("render_blender", False):
+        import working_blender
+        working_blender.main(**kwargs_2)
+
     #add run_svg
     if kwargs.get("run_svg", False):        
         import working_svg

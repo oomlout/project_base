@@ -9,7 +9,7 @@ from unittest.mock import patch
 PROJECT = Path(__file__).resolve().parents[1]
 BACKENDS = (
     "working_oomp_populate", "working_oomp", "working_scad", "working_printed_pieces",
-    "working_svg", "working_action", "working_solidcraft",
+    "working_blender", "working_svg", "working_action", "working_solidcraft",
 )
 
 

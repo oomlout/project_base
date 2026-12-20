@@ -13,6 +13,7 @@ def main(**kwargs):
     kwargs.setdefault("run_solidcraft", "working_scad")
 
     kwargs["run_svg"] = True
+    kwargs.setdefault("render_blender", True)
 
     kwargs["generate_stl"] = True
 

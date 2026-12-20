@@ -2,10 +2,8 @@
 from pathlib import Path
 import hashlib
 import json
-import os
 import re
 import shutil
-import subprocess
 import tempfile
 
 import yaml
@@ -36,28 +34,45 @@ def links(parent, index):
 
 
 def render_jobs(jobs, **kwargs):
+    """Keep the existing printed-piece API and cache the resolved recipes."""
+    from helper.blender import pipeline
+
     root = Path(kwargs.get("root", ROOT))
-    renderer = root / "components/render_printed_pieces.py"
     cache = root / "build/piece_images"
-    cache.mkdir(parents=True, exist_ok=True)
-    pending, copies = {}, []
-    version = digest(renderer)
+    pending = {}
+    copies = []
+    version = digest(pipeline.WORKER)
     for job in jobs:
-        inputs = [(digest(Path(path)), *properties) for path, *properties in job["objects"]]
-        key = json.dumps([version, inputs, job["eye"], job.get("size", 820)], sort_keys=True)
-        cached = cache / (hashlib.sha256(key.encode()).hexdigest() + ".png")
-        if not cached.exists():
-            pending[cached] = dict(job, target=str(cached))
+        options = job.get("blender", {}).copy()
+        options.setdefault("helper", "blender/printed")
+        if "eye" in job:
+            options["eye"] = job["eye"]
+        objects = []
+        for path, colour, position, angles in job["objects"]:
+            objects.append(pipeline.instance(
+                path=path,
+                material=colour,
+                position_mm=position,
+                rotation_deg=angles,
+            ))
+        settings = {
+            "objects": objects,
+            "views": {
+                "render": pipeline.recipe("blender", options),
+            },
+            "width": job.get("size", 820),
+            "height": job.get("size", 820),
+            "samples": 12,
+            "bevel_mm": 0,
+        }
+        inputs = [digest(Path(obj["path"])) for obj in objects]
+        key = json.dumps([version, inputs, settings], sort_keys=True)
+        directory = cache / hashlib.sha256(key.encode()).hexdigest()
+        cached = directory / "render.png"
+        if not cached.is_file() or not cached.stat().st_size:
+            pending[directory] = settings
         copies.append((cached, Path(job["target"])))
-    if pending:
-        exe = kwargs.get("blender") or os.getenv("BLENDER_EXE") or "blender"
-        with tempfile.TemporaryDirectory(dir=cache) as tmp:
-            spec = Path(tmp) / "jobs.json"
-            spec.write_text(json.dumps(list(pending.values())), encoding="utf-8")
-            with (cache/"render.log").open("w") as log:
-                subprocess.run([exe, "--background", "--factory-startup", "--python-exit-code", "1",
-                                "--python", str(renderer), "--", str(spec)], stdout=log,
-                               stderr=subprocess.STDOUT, check=True)
+    pipeline.render(list(pending.items()), **kwargs)
     for source, dest in copies:
         dest.parent.mkdir(parents=True, exist_ok=True)
         if not dest.exists() or digest(source) != digest(dest):
@@ -122,8 +137,13 @@ def publish(folder, pieces, **kwargs):
                 raise ValueError(f"Missing piece export: {source}")
         path = folder / f"{stem}.stl"
         color = spec.get("color") or colors[spec.get("slot", 2)]
-        jobs.append(dict(eye=spec.get("eye", [1.15,-1.55,1.85]),
-                         objects=[[str(path), color, [0,0,0], [0,0,0]]]))
+        job = {
+            "blender": spec.get("blender", {}),
+            "objects": [[str(path), color, [0, 0, 0], [0, 0, 0]]],
+        }
+        if "eye" in spec:
+            job["eye"] = spec["eye"]
+        jobs.append(job)
     # Stage the renders so a failed Blender run leaves published folders intact.
     with tempfile.TemporaryDirectory() as staging:
         for row, job in zip(rows, jobs, strict=True):

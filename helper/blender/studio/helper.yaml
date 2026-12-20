@@ -1,0 +1,35 @@
+title: Three-quarter studio
+use: Show the assembled model with a floor shadow.
+avoid: a perspective camera or a dimensioned drawing is required.
+result: Orthographic camera, lighting and framing instructions for the Blender worker.
+inputs:
+  eye:
+    type: array
+    description: Nonzero XYZ direction from target towards camera.
+    default: [0.69, -0.28, 1]
+  margin:
+    type: number
+    description: Frame size divided by fitted model size.
+    min: 1
+    max: 5
+    default: 1.18
+  transparent:
+    type: boolean
+    description: Remove the floor and use a transparent film.
+    default: false
+  exposure:
+    type: number
+    description: Exposure adjustment in stops.
+    min: -8
+    max: 8
+    default: -0.85
+match:
+  fields:
+    blender_style: [studio]
+dependencies:
+  - helper/blender/settings.py
+  - components/render_printed_pieces.py
+  - helper/blender/pipeline.py
+  - helper/blender/example.py
+  - helper/blender/example.yaml
+  - helper/material/palette.yaml

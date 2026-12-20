@@ -1,0 +1,26 @@
+title: Moulded plastic
+use: Set the colour and finish of a moulded plastic surface in Blender or glTF.
+avoid: a measured spectral response or a transparent material is required.
+result: sRGB bytes, linear base colour, metallic and roughness factors.
+inputs:
+  rgb:
+    type: array
+    description: Three integer sRGB channels from 0 to 255.
+    default: [249, 191, 12]
+  metallic:
+    type: number
+    description: Metallic factor.
+    min: 0
+    max: 1
+    default: 0
+  roughness:
+    type: number
+    description: Surface roughness.
+    min: 0
+    max: 1
+    default: 0.33
+match:
+  fields:
+    finish: [plastic]
+dependencies:
+  - helper/material/settings.py

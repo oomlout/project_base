@@ -1,5 +1,7 @@
 # CAD type dispatch and per-part output selection
 
+Use the [Blender guide](BLENDER.md) for individual printable pieces, assembled STL or GLB models, material presets, exploded views and a self-contained first render.
+
 For dimensioned views, keep the standalone file and provide a separate landscape A4 sheet. Reserve the frame, title block and space for dimensions before scaling the geometry. See [helper/A4_GUIDE.md](helper/A4_GUIDE.md) for the starter code, line weights and print check.
 
 See the [helper library](helper/README.md) for independent drawing, mesh and label examples. Double-click [action_launch_documentation.bat](action_launch_documentation.bat) at the project root to open [helper/documentation.html](helper/documentation.html). The gallery lists file paths relative to that root. Run `python action_helper.py docs --open` to rebuild and open it. Existing native CAD build entry points remain available.

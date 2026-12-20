@@ -1,5 +1,7 @@
 # Add or update a part
 
+To add a studio render, follow the [Blender part examples](../../BLENDER.md). Set a top-level `blender` mapping only when the part exports a mesh.
+
 Each part starts in `config/part_details/<oomp-id>/working.yaml`. Use **Add Item** in the web app or create the folder and file yourself. Make All discovers each file on every run.
 
 For example, save this mapping in `config/part_details/oobb_part_plate_3x3/working.yaml`.
