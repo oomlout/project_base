@@ -6,6 +6,43 @@ from action_generate_readmes import generate, START, END
 
 
 class ReadmeTests(unittest.TestCase):
+    def test_links_distinguish_accepted_parts_from_candidates(self):
+        from readme_gallery import gallery
+        with TemporaryDirectory() as tmp:
+            norm = Path(tmp)
+            pres = norm/"presentation"
+            (pres/"images").mkdir(parents=True)
+            (pres/"previews").mkdir()
+            (norm/"oomp").mkdir()
+            (norm/"oomp/matches.json").write_text(
+                '[{"reference":"J1","oomp_id":"header_15","status":"interface only"}]')
+            (pres/"bom.csv").write_text(
+                "item,marking,status,oomp\nHeader,15 pins,interface model,header_15\n"
+                "MCU,Chip,manual candidate,ic_chip\nLED,,unknown,\n")
+            (pres/"images/pcb_front.png").write_bytes(b"full")
+            (pres/"previews/pcb_front.webp").write_bytes(b"preview")
+            (pres/"images/extra view.png").write_bytes(b"more")
+            text = gallery(norm, "oomp_normalized/")
+            self.assertIn('href="oomp_normalized/presentation/images/pcb_front.png"',text)
+            self.assertIn('src="oomp_normalized/presentation/previews/pcb_front.webp"',text)
+            self.assertIn("extra%20view.png", text)
+            self.assertEqual(text.count("https://oom.lt/"), 2)
+            self.assertIn("(https://oom.lt/header_15) (J1) | Matched", text)
+            self.assertIn("(https://oom.lt/ic_chip) | Candidate — unverified", text)
+            self.assertNotIn("pcb_back",text)
+
+    def test_reference_map_does_not_promote_proposed_matches(self):
+        from readme_gallery import component_table
+        with TemporaryDirectory() as tmp:
+            norm = Path(tmp)
+            (norm/"oomp").mkdir()
+            (norm/"oomp/matches.json").write_text(
+                '{"references":{"R1":{"accepted":true,"oomp_id":"resistor_1"},'
+                '"R2":{"accepted":false,"proposed_oomp_id":"resistor_2"}}}')
+            text = component_table(norm)
+            self.assertIn("(https://oom.lt/resistor_1) (R1) | Matched", text)
+            self.assertIn("(https://oom.lt/resistor_2) (R2) | Candidate — unverified", text)
+
     def test_refresh_is_repeatable_and_keeps_manual_notes(self):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)

@@ -5,6 +5,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 import yaml
+from readme_gallery import gallery, grid
 
 ROOT = Path(__file__).resolve().parent
 START = "<!-- oomp:readme:start -->"
@@ -62,18 +63,18 @@ def part_pages(folder, source, data):
         human.append(plain(data["variant"]))
     if (norm/"oomp/interface.step").is_file():
         human.append("This model shows the board outline and headers only. Verify the mounting pattern and pinout on a sample before use.")
-    if hero:
-        human.append(f"[![AI-generated view of {title}]({hero})]({hero})")
-    for group in (
-        [("Print A4", pres+"board_reference.pdf"), ("Full reference", pres+"contact_sheet.pdf"),
-         ("Dimensions", pres+"images/dimensions_a4.pdf"), ("Pin map", pres+"pinout.csv"),
-         ("Components", pres+"bom.csv")],
-        [("Bare STEP", cad+"bare.step"), ("Header STEP", cad+"interface.step"),
-         ("KiCad project", cad+"working.kicad_pro"), ("PCB", cad+"working.kicad_pcb"),
-         ("Schematic", cad+"working.kicad_sch"), ("Package notes", prefix+"README.md")],
-        [("STEP", "true.step"), ("STL", "3dpr.stl"), ("OpenSCAD", "3dpr.scad"), ("Drawing", "working.svg")],
-    ):
-        human.append(links(folder, group))
+    if norm.is_dir():
+        human.append(gallery(norm, prefix))
+    else:
+        previews = []
+        for file in sorted(folder.iterdir()):
+            if file.is_file() and file.suffix.lower() in {".png",".jpg",".jpeg",".webp",".svg",".gif"}:
+                url = quote(file.name)
+                caption = plain(file.stem.replace("_"," ")).replace("|","&#124;")
+                previews.append((caption, f'<a href="{url}"><img src="{url}" width="245" alt="{caption}"></a>'))
+        human.append(grid(previews))
+    human.append(links(folder, [("STEP", "true.step"), ("STL", "3dpr.stl"), ("OpenSCAD", "3dpr.scad"),
+                                ("Drawing", "working.svg"), ("Package notes", prefix+"README.md")]))
     if norm.is_dir():
         tech.extend(["## Source and build",
                      links(folder, [("Manifest", prefix+"original/source_manifest.yaml"),
@@ -137,8 +138,13 @@ def generate(root=ROOT, only=None):
             if (folder/"oomp_normalized/presentation/board_reference.pdf").is_file():
                 line += f" · [Print A4]({rel}oomp_normalized/presentation/board_reference.pdf)"
             overview.append(line)
-            if len(entries)==1 and hero and (folder/hero).is_file():
-                overview.append(f"[![AI-generated view of {title}]({rel}{hero})]({rel}README.md)")
+            norm = folder/"oomp_normalized"
+            if len(entries)==1 and norm.is_dir():
+                overview.append(gallery(norm, rel+"oomp_normalized/"))
+            elif hero and (folder/hero).is_file():
+                preview = "oomp_normalized/presentation/previews/contact_sheet.webp"
+                src = preview if (folder/preview).is_file() else hero
+                overview.append(f'<a href="{rel}{hero}"><img src="{rel}{src}" width="245" alt="{title}"></a>')
         update(landing, "\n\n".join(overview) or "No parts have been generated yet.")
 
 
