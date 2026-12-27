@@ -44,7 +44,15 @@ class WorkshopTests(unittest.TestCase):
             place.mkdir(parents=True)
             (place / "working.yaml").write_text(
                 "width: 5\nheight: 5\ndepth: 3\nfabrication: {form: plate, grid_mm: 15, edge_allowance_mm: 1}\n")
-        self.cfg["project"]["title"] = "Frame plates"
+        viewer = "assembly/assembly_instructions.html"
+        (folder / "assembly").mkdir()
+        (folder / viewer).write_text("<html>Guide</html>")
+        project = self.cfg["project"]
+        project["title"] = "Frame plates"
+        project["guide_site"] = "https://example.org/designs/"
+        project["guide_routes"] = {f"parts/{ident}/{viewer}": "plate/"}
+        project["links"].append(dict(label="Offline guide", path="parts/{id}/" + viewer))
+        self.cfg["part"]["links"].append(dict(label="Offline guide", path=viewer))
         self.cfg["overrides"][ident] = {"use": "Raise the top deck."}
         self.save()
         self.run_docs("action_generate_readmes.py")
@@ -52,6 +60,8 @@ class WorkshopTests(unittest.TestCase):
         self.assertIn(ident, (self.root / "README_AI.md").read_text(encoding="utf8"))
         self.assertIn("Raise the top deck.", (folder / "README.md").read_text(encoding="utf8"))
         self.assertIn("74 × 74", (folder / "README.md").read_text(encoding="utf8"))
+        for page in (self.root / "README.md", folder / "README.md"):
+            self.assertIn("[Open assembly guide](https://example.org/designs/plate/)", page.read_text(encoding="utf8"))
         guide = folder / "README_AI.md"
         self.assertIn("Inspect its exact input record", guide.read_text(encoding="utf8"))
         (folder / "3dpr.scad").write_text("cube(1);")

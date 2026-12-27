@@ -2,6 +2,8 @@
 # Optional photo keys are alt, image, original. Scene keys are alt, image, file, caption.
 # Paths here start at the repository root. Use {id} for the featured ID.
 project:
+  # Set guide_site to the HTTPS Pages URL after publishing standalone HTML guides.
+  guide_site: null
   title: OOMP parts catalogue
   featured: null
   purpose: Browse each design for its available drawings, models and print files. Open its AI notes for editable
