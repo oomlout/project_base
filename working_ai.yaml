@@ -12,6 +12,24 @@ project:
   scene: null
   check: ''
   links:
+    - label: Recommended print profile
+      path: parts/{id}/recommended.3mf
+      optional: true
+    - label: Standard 3MF
+      path: parts/{id}/working.3mf
+      optional: true
+    - label: Native STL
+      path: parts/{id}/3dpr_solidcraft.stl
+      optional: true
+    - label: Nominal STEP
+      path: parts/{id}/true.step
+      optional: true
+    - label: Offline guide
+      path: parts/{id}/assembly/assembly_instructions.html
+      optional: true
+    - label: Offline guide
+      path: parts/{id}/assembly_instructions.html
+      optional: true
     - label: AI guide
       path: README_AI.md
     - label: Add a part
@@ -24,6 +42,18 @@ project:
 # Part and AI links start at parts/<full-id>/. Optional files appear when present.
 part:
   links:
+    - label: Recommended print profile
+      path: recommended.3mf
+      optional: true
+    - label: Standard 3MF
+      path: working.3mf
+      optional: true
+    - label: Nominal STEP
+      path: true.step
+      optional: true
+    - label: Hole coordinates
+      path: holes.csv
+      optional: true
     - label: Offline assembly guide (HTML)
       path: assembly_instructions.html
       optional: true
@@ -41,9 +71,6 @@ part:
       optional: true
     - label: Cut list (CSV)
       path: cut_list.csv
-      optional: true
-    - label: Print project
-      path: working.3mf
       optional: true
     - label: Native STL
       path: 3dpr_solidcraft.stl
@@ -64,15 +91,78 @@ ai:
     the source values.
   verify: Compare the selected design against its reference dimensions. Record outstanding fit checks in the source
     definition.
-  source: After changing the inputs, run `python working_oomp_populate.py` and check `parts_source/{id}/working.yaml`.
-    Use the configured CAD stages to refresh the published files.
+  source: |-
+    After changing the source, run `python working_oomp_populate.py` and inspect `parts_source/{id}/working.yaml`. Run `python working_oomp.py` to materialise the record. For SolidCraft projects using the shared SCAD recipe, rebuild the native files with `python working_solidcraft.py --filter {id} --headless --recipe-source working_scad --modes true 3dpr --stl --extras`. The filter matches ID substrings. Use the project build to refresh printer projects and documentation.
+
+    ### Check this export
+
+    Run from the repository root with Python 3.12 and PyYAML. This checks recorded printer project and source mesh hashes when a plate manifest is present. A matching hash confirms file identity. Check the sliced layers and physical fit separately.
+
+    ```python
+    from hashlib import sha256
+    import json
+    from pathlib import Path
+    import yaml
+
+    part = Path("parts") / "{id}"
+    assert (part / "working.yaml").is_file(), part
+    for mode in ("true", "3dpr"):
+        report = part / f"{mode}_solidcraft_measurements.json"
+        if report.is_file():
+            mesh = json.loads(report.read_bytes())["stl_export"]["final_mesh"]
+            assert mesh["watertight"] and mesh["positive_volume"], report
+            print(mode, mesh["bounds_mm"], mesh["solid_count"])
+
+    manifest = part / "plates.yaml"
+    if manifest.is_file():
+        jobs = yaml.safe_load(manifest.read_bytes())["files"]
+        assert jobs, manifest
+        for job in jobs:
+            project = part / job["file"]
+            assert sha256(project.read_bytes()).hexdigest() == job["sha256"], project
+            assert job["plates"], project
+            for plate in job["plates"]:
+                assert plate["source_stls"], project
+                for file, digest in zip(plate["source_stls"], plate["source_sha256"], strict=True):
+                    assert sha256(Path(file).read_bytes()).hexdigest() == digest, file
+            print("Checked", project)
+    else:
+        print("No printer project manifest for", part.name)
+    ```
   instructions:
-    scad: Run from the repository root with Python 3.12 and OpenSCAD on PATH. The output goes to `build/recreate/`
-      under this ID. This exports the committed geometry. Use the source workflow below after changing parameters.
+    scad: For a geometry comparison, run from the repository root with Python 3.12 and OpenSCAD on PATH. The output goes to `build/recreate/`
+      under this ID. Use the native print mesh for production when supplied. Use the source workflow below after changing parameters.
     assembly: This is an assembled view. Use the separate cutting and bracket files for fabrication.
     record: This design has no published print-layout SCAD. Inspect its exact input record with Python and PyYAML
       before choosing a CAD route.
   links:
+    - label: Recommended print profile
+      path: recommended.3mf
+      optional: true
+    - label: Standard 3MF
+      path: working.3mf
+      optional: true
+    - label: Nominal STEP
+      path: true.step
+      optional: true
+    - label: Hole coordinates
+      path: holes.csv
+      optional: true
+    - label: Print STEP
+      path: 3dpr.step
+      optional: true
+    - label: SolidCraft print model
+      path: 3dpr.solidcraft
+      optional: true
+    - label: Print measurements
+      path: 3dpr_solidcraft_measurements.json
+      optional: true
+    - label: Nominal measurements
+      path: true_solidcraft_measurements.json
+      optional: true
+    - label: Laser outline
+      path: laser_flat.dxf
+      optional: true
     - label: Layout SCAD
       path: 3dpr.scad
       optional: true
@@ -81,9 +171,6 @@ ai:
       optional: true
     - label: Native print mesh
       path: 3dpr_solidcraft.stl
-      optional: true
-    - label: Printer project
-      path: working.3mf
       optional: true
     - label: Plate assignments
       path: plates.yaml

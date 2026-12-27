@@ -73,6 +73,48 @@ class WorkshopTests(unittest.TestCase):
         self.assertEqual(guide.read_bytes(), first)
         self.run_docs("working_showcase.py", "--check")
 
+    def test_native_exports_and_preferred_profile(self):
+        from hashlib import sha256
+        import json
+        import re
+
+        ident = "oobb_part_plate_circle_5_width_5_height_3_depth"
+        folder = self.root / "parts" / ident
+        for path in (folder, self.root / "config/part_details" / ident):
+            path.mkdir(parents=True)
+            (path / "working.yaml").write_text("width: 5\nheight: 5\ndepth: 3\n")
+        self.run_docs("action_generate_readmes.py")
+        human = folder / "README.md"
+        self.assertNotIn("true.step", human.read_text(encoding="utf8"))
+        for name in ("true.step", "3dpr_solidcraft.stl", "recommended.3mf", "working.3mf", "holes.csv"):
+            (folder / name).write_bytes(name.encode())
+        mesh = dict(watertight=True, positive_volume=True, bounds_mm=[[-37, -37, 0], [37, 37, 3]], solid_count=1)
+        report = dict(stl_export=dict(final_mesh=mesh))
+        (folder / "3dpr_solidcraft_measurements.json").write_text(json.dumps(report))
+        stl = folder / "3dpr_solidcraft.stl"
+        plates = []
+        plates.append(dict(part_id=ident, source_stls=[stl.relative_to(self.root).as_posix()],
+                           source_sha256=[sha256(stl.read_bytes()).hexdigest()]))
+        files = []
+        files.append(dict(file="working.3mf", sha256=sha256((folder / "working.3mf").read_bytes()).hexdigest(),
+                          plates=plates))
+        (folder / "plates.yaml").write_text(yaml.safe_dump(dict(files=files)))
+        self.run_docs("action_generate_readmes.py")
+        self.run_docs("working_showcase.py", "--check")
+        for base in (self.root, folder):
+            page = (base / "README.md").read_text(encoding="utf8")
+            self.assertLess(page.index("recommended.3mf"), page.index("working.3mf"))
+            self.assertIn("true.step", page)
+            notes = (base / "README_AI.md").read_text(encoding="utf8")
+            self.assertIn("3dpr_solidcraft_measurements.json)", notes)
+            self.assertIn(f"--filter {ident} ", notes)
+            blocks = re.findall(r"```python\n(.*?)\n```", notes, re.S)
+            check, = [code for code in blocks if "plates.yaml" in code]
+            self.assertIn(b"Checked", self.run_docs("-c", check).stdout)
+        stl.write_bytes(b"mesh replaced after slicing")
+        failure = self.run_docs("-c", check, ok=False)
+        self.assertIn(b"3dpr_solidcraft.stl", failure.stderr)
+
     def test_photo_order_and_missing_link(self):
         project = self.cfg["project"]
         for file in ("real.jpg", "scene.jpg", "scene.blend"):

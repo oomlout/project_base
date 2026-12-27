@@ -25,3 +25,11 @@ Edit [working_ai.yaml](working_ai.yaml) for prose, links and optional full-ID ov
 
 Install `showcase/requirements.txt`. Refresh with `python working_showcase.py` or add `--render` after a scene edit. Run `python working_showcase.py --check` and test the changed ID's Python example. Publish individual files.
 <!-- workshop:end -->
+
+## Publishing a new OOBB family
+
+Read the populated IDs and inspect the available exports before writing the overview. Show the current variants together in a Blender scene when their assembly or use differs. Check the installed meshes, including moving parts at both limits, and leave room for the fasteners. Keep a real photo first when available.
+
+Set the featured ID and assembly site in `working_ai.yaml`. Verify the hosted HTML opens, then check the offline download separately. Keep design-specific uses, fit checks and exceptions in `overrides`. Document any solid centre, nonstandard bearing seat, special print setting or other choice that changes which file to print.
+
+Put the verified print profile before any comparison project. The starter recognises `recommended.3mf` alongside `working.3mf`. Use the actual profile filename in the YAML and check the first layer preserves functional features. Test the exact ID's reproduction code and the exported file checks. Keep the native print mesh, nominal STEP and laser outline distinct. Publish the individual files and wire the build and documentation into make-all.
