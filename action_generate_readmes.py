@@ -2,6 +2,8 @@
 from hashlib import sha256
 from html import escape
 from pathlib import Path
+import subprocess
+import sys
 from urllib.parse import quote
 
 import yaml
@@ -114,7 +116,7 @@ def part_pages(folder, source, data):
     return title, hero
 
 
-def generate(root=ROOT, only=None):
+def generate(root=ROOT, only=None, *, render=False):
     entries = []
     for path in sorted((root/"parts").glob("*/working.yaml")):
         folder = path.parent
@@ -146,6 +148,12 @@ def generate(root=ROOT, only=None):
                 src = preview if (folder/preview).is_file() else hero
                 overview.append(f'<a href="{rel}{hero}"><img src="{rel}{src}" width="245" alt="{title}"></a>')
         update(landing, "\n\n".join(overview) or "No parts have been generated yet.")
+
+
+    # Use the project's own templates even when invoked from another directory.
+    if (root/"working_ai.yaml").is_file():
+        subprocess.run([sys.executable, "-B", "working_showcase.py",
+                        *(["--render"] if render else [])], cwd=root, check=True)
 
 
 if __name__ == "__main__":

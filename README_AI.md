@@ -1,12 +1,24 @@
 # OOMP projects · AI guide
 
+<!-- workshop:start -->
+Edit the matching full-ID record under `config/part_details/`. Keep evidence, units and assumptions with the source values.
+
+[Documentation settings](working_ai.yaml) · [Templates](showcase/templates/) · [Design records](config/part_details/)
+
+Run `python action_generate_readmes.py` after populating the first design. Check the generated pages with `python working_showcase.py --check`.
+<!-- workshop:end -->
+
 [Overview](README.md) · [Part definitions](config/part_details/README.md) · [CAD options](CAD_BUILDING.md) · [Helper gallery](helper/README.md)
 
 This project is largely AI-generated and intended for reuse by AI assistants and their users. Check each design against its actual application and record what remains uncertain.
 
 ## Start a project
 
-Give the root README a project-specific title, one sentence about its purpose and a representative example when available. Keep the AI disclosure near the title. Record setup requirements, design assumptions, provenance, build commands and validation limits here.
+Install the documentation dependencies with `python -m pip install -r showcase/requirements.txt`. Set the title, purpose, links and featured full ID in [working_ai.yaml](working_ai.yaml). Leave the ID null to select the first materialised design. Enter per-design notes under `overrides`. Edit the [Jinja templates](showcase/templates/) for layout.
+
+Add a project photo with `alt`, `image` and `original` fields. For an OOBB build add a Blender scene with `alt`, `image`, `file` and `caption` fields and set the render argument list in [the build settings](showcase/brief.json). See the [OOBB examples](https://github.com/oomlout/oomlout_oobb_version_5/tree/main/presentation/workshop). Make-all runs the configured renderer before updating the workshop sections. The documentation-only command uses existing files.
+
+ Keep the AI disclosure near the title. Record setup requirements, design assumptions, provenance, build commands and validation limits here.
 
 ## Work on a part
 

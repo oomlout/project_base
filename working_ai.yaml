@@ -1,0 +1,105 @@
+# Set a project title and purpose. With featured left null, the first built full ID is used.
+# Optional photo keys are alt, image, original. Scene keys are alt, image, file, caption.
+# Paths here start at the repository root. Use {id} for the featured ID.
+project:
+  title: OOMP parts catalogue
+  featured: null
+  purpose: Browse each design for its available drawings, models and print files. Open its AI notes for editable
+    inputs and regeneration steps.
+  photo: null
+  scene: null
+  check: ''
+  links:
+    - label: AI guide
+      path: README_AI.md
+    - label: Add a part
+      path: config/part_details/README.md
+    - label: Local catalogue
+      path: webserver/README.md
+  credits: []
+  notice: Made largely by AI. Check dimensions and materials before fabrication.
+
+# Part and AI links start at parts/<full-id>/. Optional files appear when present.
+part:
+  links:
+    - label: Offline assembly guide (HTML)
+      path: assembly_instructions.html
+      optional: true
+    - label: Full assembly guide (PDF)
+      path: assembly_instructions.pdf
+      optional: true
+    - label: Offline assembly guide (HTML)
+      path: assembly/assembly_instructions.html
+      optional: true
+    - label: Full assembly guide (PDF)
+      path: assembly/assembly_instructions.pdf
+      optional: true
+    - label: Cut sheet (PDF)
+      path: cutting.pdf
+      optional: true
+    - label: Cut list (CSV)
+      path: cut_list.csv
+      optional: true
+    - label: Print project
+      path: working.3mf
+      optional: true
+    - label: Native STL
+      path: 3dpr_solidcraft.stl
+      optional: true
+    - label: Print layout
+      path: 3dpr.stl
+      optional: true
+    - label: Laser outline
+      path: laser_flat.dxf
+      optional: true
+  uses:
+    plate: Use a flat plate as a mounting face or a deck in a spaced frame.
+    strip: Use a single row of holes to join two points or brace a corner.
+    disc: Use the centre hole to locate the disc on a bolt.
+
+ai:
+  edit: Edit the matching full-ID record under `config/part_details/`. Keep evidence, units and assumptions with
+    the source values.
+  verify: Compare the selected design against its reference dimensions. Record outstanding fit checks in the source
+    definition.
+  source: After changing the inputs, run `python working_oomp_populate.py` and check `parts_source/{id}/working.yaml`.
+    Use the configured CAD stages to refresh the published files.
+  instructions:
+    scad: Run from the repository root with Python 3.12 and OpenSCAD on PATH. The output goes to `build/recreate/`
+      under this ID. This exports the committed geometry. Use the source workflow below after changing parameters.
+    assembly: This is an assembled view. Use the separate cutting and bracket files for fabrication.
+    record: This design has no published print-layout SCAD. Inspect its exact input record with Python and PyYAML
+      before choosing a CAD route.
+  links:
+    - label: Layout SCAD
+      path: 3dpr.scad
+      optional: true
+    - label: Layout STL
+      path: 3dpr.stl
+      optional: true
+    - label: Native print mesh
+      path: 3dpr_solidcraft.stl
+      optional: true
+    - label: Printer project
+      path: working.3mf
+      optional: true
+    - label: Plate assignments
+      path: plates.yaml
+      optional: true
+    - label: Fit checks
+      path: checks.json
+      optional: true
+    - label: Cut sheet
+      path: cutting.pdf
+      optional: true
+    - label: Assembly PDF
+      path: assembly/assembly_instructions.pdf
+      optional: true
+
+# Replace {} with a mapping keyed by full ID for project-specific notes.
+#   example_id:
+#     use: Explain what fits here.
+#     check: Describe a measurable check.
+#     links:
+#       - {label: Drawing, path: drawing.pdf}
+overrides: {}

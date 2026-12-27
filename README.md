@@ -1,10 +1,14 @@
 # OOMP parts catalogue
 
-Each part has a short overview with its available drawings, models and printable files. Open its AI notes for source data and build details.
-
-**Made largely by AI, primarily for reuse with AI tools.** Check the dimensions and materials before making a part.
+<!-- workshop:start -->
+Browse each design for its available drawings, models and print files. Open its AI notes for editable inputs and regeneration steps.
 
 [AI guide](README_AI.md) · [Add a part](config/part_details/README.md) · [Local catalogue](webserver/README.md)
+
+
+
+Made largely by AI. Check dimensions and materials before fabrication.
+<!-- workshop:end -->
 
 ## Parts
 
